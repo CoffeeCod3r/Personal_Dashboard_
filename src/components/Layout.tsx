@@ -98,15 +98,14 @@ export default function Layout({ email }: { email: string }) {
               <Plus size={14} />
               Pomysł
             </button>
-            <button
-              type="button"
-              disabled
-              title="Ustawienia – wkrótce"
-              aria-label="Ustawienia (wkrótce)"
-              className="rounded-full bg-card p-2 text-muted"
+            <Link
+              to="/ustawienia"
+              title="Ustawienia"
+              aria-label="Ustawienia"
+              className="rounded-full bg-card p-2 text-muted hover:text-ink"
             >
               <Settings size={16} />
-            </button>
+            </Link>
             <div className="relative">
               <button
                 type="button"

@@ -169,7 +169,7 @@ export function progKamienia(tytul: string, typ: TypCwiczenia): number | null {
 export async function przeliczCele(cwiczenie: Cwiczenie): Promise<void> {
   const blad = 'Wynik zapisany, ale nie udało się przeliczyć celu.'
   const cele = sprawdz(
-    await supabase.from('goals').select('id, title, current_value').eq('exercise_id', cwiczenie.id),
+    await supabase.from('goals').select('id, nr, title, current_value').eq('exercise_id', cwiczenie.id),
     blad,
   )
   if (cele.length === 0) return
@@ -187,7 +187,7 @@ export async function przeliczCele(cwiczenie: Cwiczenie): Promise<void> {
       const prog = progKamienia(k.title, cwiczenie.kind)
       if (k.done || prog === null || najlepsza < prog) continue
       await odhaczKamien(k.id, true)
-      odblokuj({ tytul: k.title, opis: cel.title })
+      odblokuj({ nr: cel.nr, tytul: k.title, opis: cel.title })
     }
   }
 }

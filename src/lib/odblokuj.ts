@@ -1,5 +1,5 @@
 /** Prośba o pokazanie odznaki „Odblokowano!” – słucha jej UnlockBadge. */
-export type Odznaka = { tytul: string; opis?: string; duza?: boolean; naglowek?: string }
+export type Odznaka = { tytul: string; opis?: string; duza?: boolean; naglowek?: string; nr?: number }
 
 export const ODBLOKOWANO = 'odblokowano'
 

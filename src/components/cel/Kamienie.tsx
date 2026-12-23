@@ -53,7 +53,7 @@ export default function Kamienie({ cel, os = false }: { cel: Cel; os?: boolean }
   function przelacz(kamien: Kamien) {
     zapisz(async () => {
       const zmieniony = await odhaczKamien(kamien.id, !kamien.done)
-      if (zmieniony.done) odblokuj({ tytul: zmieniony.title, opis: cel.title })
+      if (zmieniony.done) odblokuj({ nr: cel.nr, tytul: zmieniony.title, opis: cel.title })
       setKamienie((k) => k!.map((x) => (x.id === zmieniony.id ? zmieniony : x)))
     })
   }

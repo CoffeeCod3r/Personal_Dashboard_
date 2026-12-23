@@ -2,7 +2,7 @@ import { Target } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { pobierzCele, postep, wszystkie, type Cel } from '../../lib/goals'
 import Karta from '../pulpit/Karta'
-import Polokrag from '../pulpit/Polokrag'
+import Gauge3D from '../three-d/Gauge3D'
 import WykresCelu from './WykresCelu'
 
 const liczba = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
@@ -27,7 +27,7 @@ export default function CeleSilowe() {
           <div key={c.id} className="min-w-0">
             <p className="text-[11px] text-muted">{c.title}</p>
             <div className="mx-auto mt-2 max-w-44">
-              <Polokrag wartosc={postep(c)} opis={`${c.title}: ${Math.round(postep(c) * 100)}%`} />
+              <Gauge3D wartosc={postep(c)} opis={`${c.title}: ${Math.round(postep(c) * 100)}%`} />
             </div>
             <p className="mb-2 text-center text-sm font-semibold">
               {liczba.format(Number(c.current_value))}

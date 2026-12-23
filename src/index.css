@@ -69,6 +69,71 @@ button:not(:disabled):active {
   scale: 0.97;
 }
 
+/* ---------- 3D: tylko CSS (etap 9B) ---------- */
+
+.ikona3d {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(160deg, #a855f7, #7c3aed 60%, #4c1d95);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -3px 4px rgb(0 0 0 / 0.3),
+    0 5px 10px -3px rgb(0 0 0 / 0.6);
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .unosi:hover .ikona3d-ruch {
+    transform: perspective(200px) translateY(-2px) rotateY(12deg);
+  }
+}
+
+/* dot-matrix: plansza pochyla się, a kropki wskazanego dnia się podnoszą */
+.matryca3d {
+  perspective: 600px;
+}
+.matryca3d > div,
+.matryca3d .kolumna {
+  transform-style: preserve-3d;
+  transition: transform 0.25s;
+}
+.matryca3d .kolumna > span {
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .matryca3d:hover > div {
+    transform: rotateX(8deg);
+  }
+  .matryca3d .kolumna:hover > span.zrobiona {
+    transform: translateZ(6px);
+  }
+}
+
+/* kula roku: powierzchnia płynu faluje */
+@keyframes fala {
+  to {
+    transform: translateX(-50px);
+  }
+}
+.fala {
+  animation: fala 3s linear infinite;
+}
+
+/* karta płatnicza unosi się na podeście */
+@keyframes unoszenie {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.unoszenie {
+  animation: unoszenie 4s ease-in-out infinite;
+}
+
 /* złoto-fioletowa ramka celu osiągniętego w 100% */
 .zloty {
   border-color: transparent;

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ODBLOKOWANO, type Odznaka } from '../../lib/odblokuj'
+import Medal3D from '../three-d/Medal3D'
 import Sparkles from './Sparkles'
 
 /** Pokazuje odznaki po kolei; każda znika po 2,5 s albo po kliknięciu. */
@@ -45,8 +45,8 @@ export default function UnlockBadge() {
                 odznaka.duza ? 'zloty w-80 p-10' : 'w-72 border-accent/50 p-7'
               }`}
             >
-              <span className="mb-3 inline-flex rounded-2xl bg-linear-to-br from-accent to-accent-2 p-3">
-                <Trophy size={odznaka.duza ? 40 : 28} />
+              <span className="mb-3 flex justify-center">
+                <Medal3D nr={odznaka.nr} zloty={odznaka.duza} rozmiar={odznaka.duza ? 96 : 72} wlot opis={odznaka.tytul} />
               </span>
               <p className={`font-semibold ${odznaka.duza ? 'text-2xl' : 'text-lg'}`}>{odznaka.naglowek ?? 'Odblokowano!'}
               </p>

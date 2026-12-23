@@ -19,6 +19,7 @@ import Ptaszek from './motion/Ptaszek'
 import Szkielet from './motion/Szkielet'
 import { EASE } from './motion/ustawienia'
 import PasekPostepu from './PasekPostepu'
+import Ikona3D from './three-d/Ikona3D'
 
 const zakladki: { id: Zakladka; nazwa: string; pusto: string }[] = [
   { id: 'dzis', nazwa: 'Dziś', pusto: 'Na dziś nie ma zadań.' },
@@ -66,9 +67,7 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
   return (
     <section className="unosi rounded-2xl border border-line bg-card p-5 shadow-[0_0_60px_-25px_rgb(139_92_246/0.6)]">
       <div className="mb-4 flex items-center gap-3">
-        <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
-          <ListChecks size={16} />
-        </span>
+        <Ikona3D Ikona={ListChecks} />
         <h2 className="flex-1 text-sm font-medium">Zadania</h2>
         <button
           type="button"

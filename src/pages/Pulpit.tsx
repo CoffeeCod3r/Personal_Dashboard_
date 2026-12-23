@@ -3,7 +3,8 @@ import { Coins, Landmark, Wallet } from 'lucide-react'
 import { useCallback, useContext, useEffect, useState } from 'react'
 import Szkielet from '../components/motion/Szkielet'
 import { karta, kaskada, SplashContext } from '../components/motion/ustawienia'
-import KartaCele from '../components/pulpit/KartaCele'
+import Card3D from '../components/three-d/Card3D'
+import KulaRoku from '../components/three-d/KulaRoku'
 import MalaKarta from '../components/pulpit/MalaKarta'
 import PostepMiesiaca from '../components/pulpit/PostepMiesiaca'
 import { NastepnyKamien, OdAgentow, OstatniaAktywnosc, TwojeCele } from '../components/pulpit/PrawaKolumna'
@@ -137,12 +138,13 @@ export default function Pulpit() {
 
         <div className="grid gap-4 md:grid-cols-3">
           <Treningi daty={dane.treningi} naTydzien={dane.naTydzien} className="md:col-span-2" />
-          <KartaCele />
+          <Card3D cel={dlug} />
         </div>
       </div>
 
       <div className="min-w-0 space-y-4">
         <TwojeCele cele={cele} />
+        <KulaRoku />
         <NastepnyKamien kamienie={dane.kamienie} cele={wszystkie(cele)} />
         <motion.div variants={karta}>
           <TaskBoard stan={stan} cele={wszystkie(cele)} />

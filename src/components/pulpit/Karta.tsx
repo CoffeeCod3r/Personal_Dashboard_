@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { karta } from '../motion/ustawienia'
+import Ikona3D from '../three-d/Ikona3D'
 
 type Props = {
   Ikona: LucideIcon
@@ -21,9 +22,7 @@ export default function Karta({ Ikona, tytul, akcja, wyrozniona, className = '',
       } ${className}`}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
-          <Ikona size={14} />
-        </span>
+        <Ikona3D Ikona={Ikona} />
         <h2 className="flex-1 text-[13px] font-medium">{tytul}</h2>
         {akcja}
       </div>

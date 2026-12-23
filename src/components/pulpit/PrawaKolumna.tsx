@@ -17,7 +17,7 @@ import { etykietaCelu } from '../../lib/tasks'
 import CountUp from '../motion/CountUp'
 import { Liczba } from '../Wartosc'
 import Karta from './Karta'
-import Polokrag from './Polokrag'
+import Gauge3D from '../three-d/Gauge3D'
 
 export function TwojeCele({ cele }: { cele: Cel[] }) {
   const srednia = cele.length ? cele.reduce((s, c) => s + postep(c), 0) / cele.length : 0
@@ -32,7 +32,7 @@ export function TwojeCele({ cele }: { cele: Cel[] }) {
             <CountUp n={Math.round(srednia * 100)} />%
           </p>
           <div className="mx-auto w-full max-w-56">
-            <Polokrag wartosc={srednia} opis={`Średni postęp celów ${Math.round(srednia * 100)}%`} />
+            <Gauge3D wartosc={srednia} opis={`Średni postęp celów ${Math.round(srednia * 100)}%`} />
           </div>
           <ul className="mt-3 space-y-1">
             {cele.map((c) => (

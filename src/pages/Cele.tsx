@@ -6,6 +6,8 @@ import PanelCelu from '../components/PanelCelu'
 import PasekPostepu from '../components/PasekPostepu'
 import TaskBoard from '../components/TaskBoard'
 import Wartosc from '../components/Wartosc'
+import Ikona3D from '../components/three-d/Ikona3D'
+import Odznaki from '../components/three-d/Odznaki'
 import { krotkaData, opisDni } from '../lib/date'
 import { pobierzCele, pobierzNastepne, podmienCel, postep, wszystkie, type Cel } from '../lib/goals'
 import { czyAktywne, ileZrobione } from '../lib/tasks'
@@ -115,9 +117,7 @@ export default function Cele() {
           <div className="group relative flex flex-col">
           <Link to={`/cele/${c.nr}`} {...przytrzymanie(c.id)} className="flex flex-col gap-3 p-5 select-none [-webkit-touch-callout:none]">
             <span className="flex items-start gap-3">
-              <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
-                <Target size={16} />
-              </span>
+              <Ikona3D Ikona={Target} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] text-muted">Cel {c.nr}</span>
                 <span className="block text-sm font-medium">{c.title}</span>
@@ -164,6 +164,8 @@ export default function Cele() {
         ))}
       </div>
       </div>
+
+      {cele && cele.length > 0 && <Odznaki cele={cele} />}
 
       {cel && (
         <PanelCelu

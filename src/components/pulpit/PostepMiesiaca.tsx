@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { naTekst } from '../../lib/date'
 import { miesiac, suma, sumyDzienne, zmianaProcent, type Wpis } from '../../lib/pulpit'
 import CountUp from '../motion/CountUp'
+import { useEfekty } from '../three-d/efekty'
 import Karta, { Zmiana } from './Karta'
 
 const KROPKI = 10
@@ -17,6 +18,7 @@ export default function PostepMiesiaca({
   dniZrobione: string[]
 }) {
   const [ktory, setKtory] = useState<0 | -1>(0)
+  const { ruch } = useEfekty()
   const pierwszy = miesiac(ktory)
   const splaty = sumyDzienne(wpisy, pierwszy, ['splata'])
   const splacone = suma(splaty)
@@ -68,11 +70,12 @@ export default function PostepMiesiaca({
         </p>
       )}
 
-      <div className="mt-5 flex justify-between gap-[2px]" aria-hidden="true">
+      <div className={`mt-5 ${ruch ? 'matryca3d' : ''}`} aria-hidden="true">
+      <div className="flex justify-between gap-[2px]">
         {dni.map((n, i) => (
-          <div key={i} title={`${i + 1}: ${n}`} className="flex flex-1 flex-col-reverse items-center gap-[3px]">
+          <div key={i} title={`${i + 1}: ${n}`} className="kolumna flex flex-1 flex-col-reverse items-center gap-[3px]">
             {Array.from({ length: KROPKI }, (_, k) => (
-              <span key={k} className="relative aspect-square w-full max-w-2 rounded-[2px] bg-white/5">
+              <span key={k} className={`relative aspect-square w-full max-w-2 rounded-[2px] bg-white/5 ${k < n ? 'zrobiona' : ''}`}>
                 {k < n && (
                   // kolumny zapalają się po kolei od lewej
                   <span
@@ -85,6 +88,7 @@ export default function PostepMiesiaca({
             ))}
           </div>
         ))}
+      </div>
       </div>
       <div className="mt-2 flex justify-between text-[10px] text-muted">
         {[1, 8, 15, 22, dni.length].map((d) => (

@@ -1,6 +1,7 @@
 import Szkielet from '../components/motion/Szkielet'
 import { Lightbulb, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import Karteczka from '../components/three-d/Karteczka'
 import { krotkaData, naTekst } from '../lib/date'
 import { pobierzCele, wszystkie, type Cel } from '../lib/goals'
 import {
@@ -49,7 +50,7 @@ export default function Pomysly() {
     setTrwa(false)
   }
 
-  function ustaw(p: Pomysl, status: Status) {
+  function ustaw(p: Pomysl, status: Status, obroc: (zmiana: () => Promise<unknown>) => Promise<void>) {
     if (p.status === status) return
     const wRealizacji = pomysly!.filter((x) => x.status === 'w_realizacji').length
     if (
@@ -63,7 +64,7 @@ export default function Pomysly() {
     }
     zapisz(async () => {
       const nowy = await zmienStatus(p.id, status)
-      setPomysly((l) => l!.map((x) => (x.id === nowy.id ? nowy : x)))
+      await obroc(async () => setPomysly((l) => l!.map((x) => (x.id === nowy.id ? nowy : x))))
     })
   }
 
@@ -122,10 +123,12 @@ export default function Pomysly() {
       )}
 
       <ul className="space-y-2">
-        {lista?.map((p) => {
+        {lista?.map((p, nr) => {
           const cel = cele.find((c) => c.id === p.goal_id)
           return (
-            <li key={p.id} className="rounded-2xl border border-line bg-card p-4">
+            <Karteczka key={p.id} status={p.status} nr={nr}>
+              {(obroc) => (
+              <>
               <div className="flex items-start gap-3">
                 <p
                   className={`min-w-0 flex-1 text-sm break-words whitespace-pre-wrap ${
@@ -156,7 +159,7 @@ export default function Pomysly() {
                     type="button"
                     aria-pressed={p.status === s.id}
                     disabled={trwa}
-                    onClick={() => ustaw(p, s.id)}
+                    onClick={() => ustaw(p, s.id, obroc)}
                     className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10px] ${
                       p.status === s.id
                         ? 'border-accent bg-accent/25 text-ink'
@@ -167,7 +170,9 @@ export default function Pomysly() {
                   </button>
                 ))}
               </div>
-            </li>
+              </>
+              )}
+            </Karteczka>
           )
         })}
       </ul>

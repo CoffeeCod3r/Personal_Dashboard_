@@ -1,5 +1,7 @@
 import { dniDo } from './date'
 import { odblokuj } from './odblokuj'
+import { zapiszDateZdobycia } from './ustawienia'
+import { naTekst } from './date'
 import { supabase } from './supabase'
 
 export type Cel = {
@@ -84,7 +86,9 @@ export async function zapiszWartosc(id: string, current_value: number): Promise<
   const cel: Cel = sprawdz(wynik, 'Nie udało się zapisać wartości.')
   if (przed && postep(przed) < 1 && postep(cel) >= 1) {
     const dni = cel.deadline ? dniDo(cel.deadline) : 0
+    zapiszDateZdobycia(cel.id, naTekst(new Date()))
     odblokuj({
+      nr: cel.nr,
       tytul: cel.title,
       opis: dni > 0 ? `Cel osiągnięty. Przed terminem o ${dni} ${dni === 1 ? 'dzień' : 'dni'}.` : 'Cel osiągnięty.',
       duza: true,
@@ -123,7 +127,15 @@ export async function odhaczKamien(id: string, done: boolean): Promise<Kamien> {
     .eq('id', id)
     .select(POLA_KAMIENIA)
     .single()
-  return sprawdz(wynik, 'Nie udało się zapisać kamienia milowego.')
+  const kamien: Kamien = sprawdz(wynik, 'Nie udało się zapisać kamienia milowego.')
+  // data do rewersu medalu
+  zapiszDateZdobycia(id, done ? naTekst(new Date()) : '')
+  return kamien
+}
+
+export async function pobierzWszystkieKamienie(): Promise<Kamien[]> {
+  const wynik = await supabase.from('milestones').select(POLA_KAMIENIA).order('due_date', { nullsFirst: false })
+  return sprawdz(wynik, 'Nie udało się pobrać odznak.')
 }
 
 export async function usunKamien(id: string): Promise<void> {
@@ -146,7 +158,7 @@ export function postep(c: Cel): number {
 }
 
 /** Ten sam wzór działa dla celów liczonych w górę i w dół (długi). */
-function postepWlasny(c: Cel) {
+export function postepWlasny(c: Cel) {
   const droga = c.start_value - c.target_value
   if (droga === 0) return c.current_value === c.target_value ? 1 : 0
   return Math.min(1, Math.max(0, (c.start_value - c.current_value) / droga))

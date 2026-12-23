@@ -15,6 +15,7 @@ import Natalia from './pages/Natalia'
 import Pomysly from './pages/Pomysly'
 import Pulpit from './pages/Pulpit'
 import Tydzien from './pages/Tydzien'
+import Ustawienia from './pages/Ustawienia'
 import Zdrowie from './pages/Zdrowie'
 
 const gotowe: Record<string, ReactNode> = {
@@ -80,6 +81,7 @@ function Trasy({ email }: { email: string }) {
           />
         ))}
         <Route path="/cele/:nr" element={<CelStrona />} />
+        <Route path="/ustawienia" element={<Ustawienia />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
