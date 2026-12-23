@@ -2,9 +2,12 @@ import { CalendarDays, Target } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import PanelCelu from '../components/PanelCelu'
 import PasekPostepu from '../components/PasekPostepu'
+import TaskBoard from '../components/TaskBoard'
 import Wartosc from '../components/Wartosc'
 import { krotkaData, opisDni } from '../lib/date'
 import { pobierzCele, postep, type Cel } from '../lib/goals'
+import { czyAktywne, ileZrobione } from '../lib/tasks'
+import { useZadania } from '../lib/useZadania'
 
 export default function Cele() {
   const [cele, setCele] = useState<Cel[] | null>(null)
@@ -19,6 +22,12 @@ export default function Cele() {
   }, [])
 
   useEffect(pobierz, [pobierz])
+
+  const podmien = useCallback(
+    (nowy: Cel) => setCele((lista) => lista?.map((c) => (c.id === nowy.id ? nowy : c)) ?? null),
+    [],
+  )
+  const stan = useZadania(podmien)
 
   const zamknij = useCallback(() => setWybrany(null), [])
   const cel = cele?.find((c) => c.id === wybrany)
@@ -42,6 +51,10 @@ export default function Cele() {
         </p>
       )}
 
+      <div className="grid items-start gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="xl:order-last">
+        <TaskBoard stan={stan} cele={cele ?? []} />
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         {cele?.map((c) => (
           <button
@@ -70,8 +83,20 @@ export default function Cele() {
                 {krotkaData(c.deadline)} · {opisDni(c.deadline)}
               </span>
             )}
+            {stan.zadania
+              ?.filter((z) => z.goal_id === c.id && czyAktywne(z))
+              .map((z) => (
+                <span key={z.id} className="flex justify-between gap-3 text-[11px] text-muted">
+                  <span className="min-w-0 truncate">{z.title}</span>
+                  <span className="whitespace-nowrap">
+                    {Math.min(ileZrobione(z, stan.odhaczenia), z.times_per_period)} z{' '}
+                    {z.times_per_period}
+                  </span>
+                </span>
+              ))}
           </button>
         ))}
+      </div>
       </div>
 
       {cel && (
@@ -79,7 +104,7 @@ export default function Cele() {
           key={cel.id}
           cel={cel}
           onZamknij={zamknij}
-          onZmiana={(nowy) => setCele((lista) => lista!.map((c) => (c.id === nowy.id ? nowy : c)))}
+          onZmiana={podmien}
         />
       )}
     </>

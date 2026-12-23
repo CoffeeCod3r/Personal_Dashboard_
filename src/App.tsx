@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
 import Cele from './pages/Cele'
+import Tydzien from './pages/Tydzien'
 import Login from './pages/Login'
 
 export default function App() {
@@ -23,6 +24,8 @@ export default function App() {
             element={
               s.sciezka === '/cele' ? (
                 <Cele />
+              ) : s.sciezka === '/tydzien' ? (
+                <Tydzien />
               ) : (
                 <h1 className="text-2xl font-semibold">{s.nazwa}</h1>
               )

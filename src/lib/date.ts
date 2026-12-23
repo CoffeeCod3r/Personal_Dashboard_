@@ -47,3 +47,17 @@ export function numerTygodnia(d: Date) {
   const poczatekRoku = Date.UTC(czwartek.getUTCFullYear(), 0, 1)
   return Math.ceil(((czwartek.getTime() - poczatekRoku) / 86_400_000 + 1) / 7)
 }
+
+/** Data lokalna jako "RRRR-MM-DD" (toISOString liczyłoby od UTC). */
+export function naTekst(d: Date) {
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export function poniedzialek(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))
+}
+
+export function pierwszyDzienMiesiaca(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), 1)
+}
