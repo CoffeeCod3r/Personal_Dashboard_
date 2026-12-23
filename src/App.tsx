@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
+import Cele from './pages/Cele'
 import Login from './pages/Login'
 
 export default function App() {
@@ -19,7 +20,13 @@ export default function App() {
           <Route
             key={s.sciezka}
             path={s.sciezka}
-            element={<h1 className="text-2xl font-semibold">{s.nazwa}</h1>}
+            element={
+              s.sciezka === '/cele' ? (
+                <Cele />
+              ) : (
+                <h1 className="text-2xl font-semibold">{s.nazwa}</h1>
+              )
+            }
           />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
