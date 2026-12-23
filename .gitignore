@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+
+# sekrety
+.env
+.env.*
+!.env.example
+
+# prywatne dane (długi, plany) – repozytorium będzie publiczne
+PLAN_BUDOWY.md
+supabase/schema.sql
