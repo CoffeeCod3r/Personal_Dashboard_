@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
 import Cele from './pages/Cele'
+import Pulpit from './pages/Pulpit'
 import Tydzien from './pages/Tydzien'
 import Login from './pages/Login'
 
@@ -22,7 +23,9 @@ export default function App() {
             key={s.sciezka}
             path={s.sciezka}
             element={
-              s.sciezka === '/cele' ? (
+              s.sciezka === '/' ? (
+                <Pulpit />
+              ) : s.sciezka === '/cele' ? (
                 <Cele />
               ) : s.sciezka === '/tydzien' ? (
                 <Tydzien />

@@ -8,7 +8,7 @@ const formatZl = new Intl.NumberFormat('pl-PL', {
 })
 
 /** Duża liczba z mniejszą częścią po przecinku, np. 11 786,60 */
-function Liczba({ n, zl }: { n: number; zl: boolean }) {
+export function Liczba({ n, zl }: { n: number; zl: boolean }) {
   const [calosc, reszta] = (zl ? formatZl : format).format(n).split(',')
   return (
     <>

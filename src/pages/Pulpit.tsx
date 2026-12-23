@@ -1,0 +1,142 @@
+import { Coins, Landmark, Wallet } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import KartaCele from '../components/pulpit/KartaCele'
+import MalaKarta from '../components/pulpit/MalaKarta'
+import PostepMiesiaca from '../components/pulpit/PostepMiesiaca'
+import { NastepnyKamien, OstatniaAktywnosc, TwojeCele } from '../components/pulpit/PrawaKolumna'
+import Treningi from '../components/pulpit/Treningi'
+import TaskBoard from '../components/TaskBoard'
+import { pobierzCele, type Cel } from '../lib/goals'
+import {
+  miesiac,
+  pobierzDniZadan,
+  pobierzPulpit,
+  suma,
+  sumyDzienne,
+  zmianaProcent,
+  type DanePulpitu,
+  type TypWpisu,
+} from '../lib/pulpit'
+import { useZadania } from '../lib/useZadania'
+
+/** Narastająco, tylko do dzisiejszego dnia. */
+function narastajaco(dzienne: number[]) {
+  let s = 0
+  return dzienne.slice(0, new Date().getDate()).map((v) => (s += v))
+}
+
+export default function Pulpit() {
+  const [dane, setDane] = useState<DanePulpitu | null>(null)
+  const [cele, setCele] = useState<Cel[]>([])
+  const [dniZadan, setDniZadan] = useState<string[]>([])
+  const [blad, setBlad] = useState('')
+
+  const podmien = useCallback(
+    (nowy: Cel) => setCele((l) => l.map((c) => (c.id === nowy.id ? nowy : c))),
+    [],
+  )
+  const stan = useZadania(podmien)
+
+  const pobierz = useCallback(() => {
+    setBlad('')
+    Promise.all([pobierzPulpit(), pobierzCele()])
+      .then(([d, c]) => {
+        setDane(d)
+        setCele(c)
+      })
+      .catch((e: Error) => setBlad(e.message))
+  }, [])
+
+  useEffect(pobierz, [pobierz])
+
+  // Po każdym odhaczeniu odświeżamy kropki na dużym wykresie.
+  useEffect(() => {
+    pobierzDniZadan()
+      .then(setDniZadan)
+      .catch((e: Error) => setBlad(e.message))
+  }, [stan.odhaczenia])
+
+  if (!dane) {
+    return blad ? (
+      <p role="alert" className="text-xs text-minus">
+        {blad}{' '}
+        <button type="button" onClick={pobierz} className="cursor-pointer text-ink underline">
+          Spróbuj ponownie
+        </button>
+      </p>
+    ) : (
+      <p className="text-xs text-muted">Ładowanie…</p>
+    )
+  }
+
+  const sumy = (ile: number, typy: TypWpisu[]) => sumyDzienne(dane.wpisy, miesiac(ile), typy)
+  const zarobione = sumy(0, ['wyplata', 'dorobek'])
+  const dorobek = sumy(0, ['dorobek'])
+  const dlug = cele.find((c) => c.nr === 1)
+  const splaty = sumy(0, ['splata']).slice(0, new Date().getDate())
+  // saldo z kolejnych dni = obecne + to, co spłacono później
+  const saldo = dlug
+    ? splaty.map((_, i) => Number(dlug.current_value) + suma(splaty.slice(i + 1)))
+    : []
+  const dlugRosnie = !!dlug && Number(dlug.current_value) > Number(dlug.start_value)
+
+  const dniZrobione = [
+    ...dniZadan,
+    ...dane.treningi,
+    ...dane.randki,
+    ...dane.wpisy.filter((w) => w.type === 'dorobek').map((w) => w.date),
+  ]
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-3">
+      {blad && (
+        <p role="alert" className="text-xs text-minus lg:col-span-3">
+          {blad}
+        </p>
+      )}
+
+      <div className="min-w-0 space-y-4 lg:col-span-2">
+        <PostepMiesiaca wpisy={dane.wpisy} dniZrobione={dniZrobione} />
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <MalaKarta
+            Ikona={Wallet}
+            tytul="Zarobione w tym miesiącu"
+            kwota={suma(zarobione) > 0 ? suma(zarobione) : null}
+            punkty={narastajaco(zarobione)}
+            procent={zmianaProcent(suma(zarobione), suma(sumy(-1, ['wyplata', 'dorobek'])))}
+            opis={suma(zarobione) > 0 ? 'wypłata i dorobek' : 'Wpisz wypłatę, a zobaczysz ją tutaj.'}
+          />
+          <MalaKarta
+            Ikona={Coins}
+            tytul="Dorobione poza pracą"
+            kwota={suma(dorobek) > 0 ? suma(dorobek) : null}
+            punkty={narastajaco(dorobek)}
+            procent={zmianaProcent(suma(dorobek), suma(sumy(-1, ['dorobek'])))}
+            opis={suma(dorobek) > 0 ? 'zlecenia i sprzedaż' : 'Pierwszy dorobek jeszcze przed Tobą.'}
+          />
+          <MalaKarta
+            Ikona={Landmark}
+            tytul="Zostało długu"
+            kwota={dlug ? Number(dlug.current_value) : null}
+            punkty={saldo}
+            czerwona={dlugRosnie}
+            opis={dlug ? (dlugRosnie ? 'więcej niż na starcie' : 'cel: 0 zł') : 'Brak celu nr 1.'}
+          />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Treningi daty={dane.treningi} className="md:col-span-2" />
+          <KartaCele />
+        </div>
+      </div>
+
+      <div className="min-w-0 space-y-4">
+        <TwojeCele cele={cele} />
+        <NastepnyKamien kamienie={dane.kamienie} cele={cele} />
+        <TaskBoard stan={stan} cele={cele} />
+        <OstatniaAktywnosc wpisy={dane.ostatnie} />
+      </div>
+    </div>
+  )
+}
