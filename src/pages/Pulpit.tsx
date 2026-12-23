@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import KartaCele from '../components/pulpit/KartaCele'
 import MalaKarta from '../components/pulpit/MalaKarta'
 import PostepMiesiaca from '../components/pulpit/PostepMiesiaca'
-import { NastepnyKamien, OstatniaAktywnosc, TwojeCele } from '../components/pulpit/PrawaKolumna'
+import { NastepnyKamien, OdAgentow, OstatniaAktywnosc, TwojeCele } from '../components/pulpit/PrawaKolumna'
 import Treningi from '../components/pulpit/Treningi'
 import TaskBoard from '../components/TaskBoard'
 import { pobierzCele, type Cel } from '../lib/goals'
@@ -136,6 +136,7 @@ export default function Pulpit() {
         <NastepnyKamien kamienie={dane.kamienie} cele={cele} />
         <TaskBoard stan={stan} cele={cele} />
         <OstatniaAktywnosc wpisy={dane.ostatnie} />
+        <OdAgentow notatki={dane.notatki} />
       </div>
     </div>
   )

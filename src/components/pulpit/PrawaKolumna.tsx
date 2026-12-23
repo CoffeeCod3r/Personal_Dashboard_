@@ -1,8 +1,18 @@
-import { ArrowUp, ChevronRight, Flag, History, ShoppingBag, Target, Wallet } from 'lucide-react'
+import {
+  ArrowUp,
+  Bot,
+  ChevronRight,
+  ExternalLink,
+  Flag,
+  History,
+  ShoppingBag,
+  Target,
+  Wallet,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { krotkaData, opisDni } from '../../lib/date'
 import { postep, type Cel, type Kamien } from '../../lib/goals'
-import type { TypWpisu, Wpis } from '../../lib/pulpit'
+import type { Notatka, TypWpisu, Wpis } from '../../lib/pulpit'
 import { etykietaCelu } from '../../lib/tasks'
 import { Liczba } from '../Wartosc'
 import Karta from './Karta'
@@ -117,6 +127,49 @@ export function OstatniaAktywnosc({ wpisy }: { wpisy: Wpis[] }) {
               </li>
             )
           })}
+        </ul>
+      )}
+    </Karta>
+  )
+}
+
+const kiedy = new Intl.DateTimeFormat('pl-PL', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+export function OdAgentow({ notatki }: { notatki: Notatka[] }) {
+  return (
+    <Karta Ikona={Bot} tytul="Od agentów">
+      {notatki.length === 0 ? (
+        <p className="text-xs text-muted">Tu pojawią się notatki od agentów Muse.</p>
+      ) : (
+        <ul className="divide-y divide-white/5">
+          {notatki.map((n) => (
+            <li key={n.id} className="py-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="truncate text-[11px] font-medium text-accent-2">{n.agent}</p>
+                <p className="text-[10px] whitespace-nowrap text-muted">
+                  {kiedy.format(new Date(n.created_at))}
+                </p>
+              </div>
+              <p className="line-clamp-4 text-[13px] break-words whitespace-pre-wrap">{n.content}</p>
+              {/* tylko https – także dla wpisów dodanych poza funkcją */}
+              {n.link?.startsWith('https://') && (
+                <a
+                  href={n.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex max-w-full items-center gap-1 text-[11px] text-muted hover:text-ink"
+                >
+                  <ExternalLink size={11} />
+                  <span className="truncate">{n.link.slice(8)}</span>
+                </a>
+              )}
+            </li>
+          ))}
         </ul>
       )}
     </Karta>

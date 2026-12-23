@@ -12,7 +12,16 @@ export type Wpis = {
   amount: number
 }
 
+export type Notatka = {
+  id: string
+  agent: string
+  content: string
+  link: string | null
+  created_at: string
+}
+
 export type DanePulpitu = {
+  notatki: Notatka[]
   wpisy: Wpis[] // od początku miesiąca sprzed dwóch
   ostatnie: Wpis[]
   kamienie: Kamien[] // niezrobione, od najbliższego
@@ -39,7 +48,7 @@ export function miesiac(ile: number) {
 export async function pobierzPulpit(): Promise<DanePulpitu> {
   // trzy miesiące: poprzedni też potrzebuje porównania z wcześniejszym
   const od = naTekst(miesiac(-2))
-  const [wpisy, ostatnie, kamienie, treningi, randki] = await Promise.all([
+  const [wpisy, ostatnie, kamienie, treningi, randki, notatki] = await Promise.all([
     supabase.from('money_entries').select(POLA_WPISU).gte('date', od),
     supabase.from('money_entries').select(POLA_WPISU).order('date', { ascending: false }).limit(5),
     supabase
@@ -50,9 +59,15 @@ export async function pobierzPulpit(): Promise<DanePulpitu> {
       .order('title'),
     supabase.from('workouts').select('date').gte('date', od),
     supabase.from('dates').select('date').eq('done', true).gte('date', od),
+    supabase
+      .from('agent_notes')
+      .select('id, agent, content, link, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
   ])
   return {
     wpisy: sprawdz(wpisy),
+    notatki: sprawdz(notatki),
     ostatnie: sprawdz(ostatnie),
     kamienie: sprawdz(kamienie),
     treningi: sprawdz(treningi).map((t) => t.date),

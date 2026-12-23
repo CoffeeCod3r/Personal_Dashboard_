@@ -1,0 +1,3 @@
+# Token agenta nie jest JWT, więc funkcja sama sprawdza, kto ją wywołuje.
+[functions.agent-note]
+verify_jwt = false
