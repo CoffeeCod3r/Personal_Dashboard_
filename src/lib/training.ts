@@ -88,6 +88,28 @@ export function opisWyniku(w: Wynik, typ: TypCwiczenia) {
   return `${w.sets_done ?? '?'} ser., razem ${w.total ?? '?'} ${jednostka(typ)}${najdluzej}`
 }
 
+/** Kiedy ciężar rośnie, to o ile: o 1 kg przy lekkich, inaczej o 2,5 kg. */
+const ciezszy = (ciezar: number) => ciezar + (ciezar < 15 ? 1 : 2.5)
+
+/** Krótka odpowiedź na dziś: co dołożyć i w co celować (kg i powtórzenia albo suma). */
+export function naDzis(typ: TypCwiczenia, p: Pozycja, ostatni: Wynik | undefined) {
+  if (typ !== 'weight') {
+    const suma = ostatni?.total
+    if (suma == null) return { haslo: 'Pierwszy raz', kg: null, ile: norma(p) }
+    if (suma >= p.sets * p.rep_max) return { haslo: 'Trudniejsza wersja albo więcej serii', kg: null, ile: null }
+    return typ === 'time'
+      ? { haslo: 'Dołóż sekundy', kg: null, ile: suma + 5 }
+      : { haslo: 'Dołóż powtórzenia', kg: null, ile: suma + 1 }
+  }
+  if (ostatni?.weight_kg == null) return { haslo: 'Dobierz ciężar', kg: null, ile: p.rep_min }
+  const ciezar = Number(ostatni.weight_kg)
+  const reps = ostatni.weakest_set_reps
+  if (reps === null) return { haslo: 'Ten sam ciężar', kg: ciezar, ile: p.rep_min }
+  if (reps >= p.rep_max) return { haslo: 'Dołóż ciężar', kg: ciezszy(ciezar), ile: p.rep_min }
+  if (reps >= p.rep_min) return { haslo: 'Dołóż powtórzenia', kg: ciezar, ile: Math.min(reps + 1, p.rep_max) }
+  return { haslo: 'Ten sam ciężar', kg: ciezar, ile: p.rep_min }
+}
+
 /** Podwójna progresja: co zrobić dziś na podstawie ostatniego wpisu. */
 export function podpowiedz(typ: TypCwiczenia, p: Pozycja, ostatni: Wynik | undefined): string {
   if (!ostatni) {
@@ -106,7 +128,7 @@ export function podpowiedz(typ: TypCwiczenia, p: Pozycja, ostatni: Wynik | undef
   }
   const ciezar = Number(ostatni.weight_kg)
   if (reps >= p.rep_max) {
-    const nowy = ciezar + (ciezar < 15 ? 1 : 2.5)
+    const nowy = ciezszy(ciezar)
     return `Górna granica zrobiona → dziś ${ileKg(nowy)} i wracasz do ${p.rep_min}.`
   }
   if (reps >= p.rep_min) {

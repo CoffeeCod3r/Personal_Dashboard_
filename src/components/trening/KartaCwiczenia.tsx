@@ -3,7 +3,9 @@ import { krotkaData, naTekst } from '../../lib/date'
 import { odblokuj } from '../../lib/odblokuj'
 import {
   czyRekord,
+  ileKg,
   jednostka,
+  naDzis,
   norma,
   opisWyniku,
   podpowiedz,
@@ -88,6 +90,13 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
     setTrwa(false)
   }
 
+  const dzisCel = naDzis(cwiczenie.kind, pozycja, ostatni)
+  const celTekst = [
+    dzisCel.kg !== null && ileKg(dzisCel.kg),
+    dzisCel.ile !== null && `${dzisCel.ile} ${jednostka(cwiczenie.kind)}${ciezar ? '' : ' razem'}`,
+  ]
+    .filter(Boolean)
+    .join(' × ')
   const oceniany = dzisiejszy ?? ostatni
   const zaliczona = !ciezar && oceniany ? (oceniany.total ?? 0) >= norma(pozycja) : null
 
@@ -122,14 +131,27 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
         </details>
       )}
 
+      <div className="mt-3 rounded-xl border border-accent/30 bg-card p-3">
+        <p className="text-[11px] text-muted">
+          {ostatni
+            ? `Ostatnio (${krotkaData(ostatni.date)}): ${opisWyniku(ostatni, cwiczenie.kind)}`
+            : 'Ostatnio: jeszcze nie ma wpisu'}
+        </p>
+        <p className="mt-1 text-sm font-semibold">
+          <span className="text-accent-2">Dziś: {dzisCel.haslo}</span>
+          {celTekst && ` → ${celTekst}`}
+        </p>
+        <p className="mt-1 text-[11px] text-muted">{podpowiedz(cwiczenie.kind, pozycja, ostatni)}</p>
+      </div>
+
       <form onSubmit={zapisz} className="mt-3 flex flex-wrap items-end gap-2 text-[11px] text-muted">
         <label className="min-w-0 flex-1">
           {ciezar ? 'Ciężar kg' : 'Serie'}
-          <input inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} className={pole} />
+          <input inputMode="decimal" placeholder={ciezar ? (dzisCel.kg?.toString().replace('.', ',') ?? '') : String(pozycja.sets)} value={a} onChange={(e) => setA(e.target.value)} className={pole} />
         </label>
         <label className="min-w-0 flex-1">
           {ciezar ? 'Najsłabsza seria (powt.)' : cwiczenie.kind === 'time' ? 'Sekundy razem' : 'Powtórzenia razem'}
-          <input inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} className={pole} />
+          <input inputMode="numeric" placeholder={dzisCel.ile?.toString() ?? ''} value={b} onChange={(e) => setB(e.target.value)} className={pole} />
         </label>
         {czas && (
           <label className="w-full">
@@ -163,12 +185,6 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
           )}
         </p>
       )}
-      {ostatni && (
-        <p className="mt-2 text-[11px] text-muted">
-          Ostatnio ({krotkaData(ostatni.date)}): {opisWyniku(ostatni, cwiczenie.kind)}
-        </p>
-      )}
-      <p className="mt-1 text-[11px]">{podpowiedz(cwiczenie.kind, pozycja, ostatni)}</p>
       {cwiczenie.name === 'Wyciskanie sztangi na ławce płaskiej' && (
         <p className="mt-1 text-[10px] text-muted">
           Cięższe serie z asekuracją. Maksa nie testujesz – liczy się z serii po 5–8.
