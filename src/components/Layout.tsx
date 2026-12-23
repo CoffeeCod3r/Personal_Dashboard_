@@ -1,0 +1,161 @@
+import { Ellipsis, LogOut, Settings, Target } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { dataPoPolsku, numerTygodnia } from '../lib/date'
+import { supabase } from '../lib/supabase'
+import { strony } from '../nav'
+
+// Na telefonie: 4 pierwsze strony w dolnym menu, reszta pod „Więcej”.
+const glowne = strony.slice(0, 4)
+const reszta = strony.slice(4)
+
+const dolnaPozycja = 'flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px]'
+
+export default function Layout({ email }: { email: string }) {
+  const [menuKonta, setMenuKonta] = useState(false)
+  const [wiecej, setWiecej] = useState(false)
+  const { pathname } = useLocation()
+  const dzis = new Date()
+  const wWiecej = reszta.some((s) => s.sciezka === pathname)
+
+  useEffect(() => {
+    setMenuKonta(false)
+    setWiecej(false)
+  }, [pathname])
+
+  return (
+    <div className="min-h-screen md:p-6">
+      <div className="mx-auto min-h-screen max-w-7xl bg-shell pb-24 md:min-h-[calc(100vh-3rem)] md:rounded-3xl md:border md:border-line md:pb-6">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-4 md:px-6">
+          <Link to="/" className="flex items-center gap-2 text-lg font-semibold whitespace-nowrap">
+            <Target size={22} className="text-accent-2" />
+            Cele 2027
+          </Link>
+
+          {/* Węższy ekran: zakładki w drugim wierszu. Szeroki: w jednej linii z logo. */}
+          <nav className="order-last hidden w-full gap-1.5 overflow-x-auto md:flex xl:order-none xl:w-auto xl:flex-1">
+            {strony.map(({ sciezka, nazwa, Ikona }) => (
+              <NavLink
+                key={sciezka}
+                to={sciezka}
+                end
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 rounded-full px-3 py-2 text-xs whitespace-nowrap ${
+                    isActive
+                      ? 'bg-linear-to-r from-accent to-accent-2 text-white'
+                      : 'bg-card text-muted hover:text-ink'
+                  }`
+                }
+              >
+                <Ikona size={14} />
+                {nazwa}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/cele"
+              className="flex items-center gap-1.5 rounded-full border border-accent/50 px-3 py-2 text-xs whitespace-nowrap hover:bg-accent/15"
+            >
+              <Target size={14} />
+              Postęp celów
+            </Link>
+            <button
+              type="button"
+              disabled
+              title="Ustawienia – wkrótce"
+              aria-label="Ustawienia (wkrótce)"
+              className="rounded-full bg-card p-2 text-muted"
+            >
+              <Settings size={16} />
+            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuKonta((v) => !v)}
+                aria-label="Konto"
+                aria-expanded={menuKonta}
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-linear-to-br from-accent to-accent-2 text-sm font-semibold"
+              >
+                M
+              </button>
+              {menuKonta && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setMenuKonta(false)} />
+                  <div className="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-white/10 bg-card p-2">
+                    <p className="truncate px-2 py-1 text-[11px] text-muted">{email}</p>
+                    <button
+                      type="button"
+                      onClick={() => supabase.auth.signOut()}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-xs hover:bg-white/5"
+                    >
+                      <LogOut size={14} />
+                      Wyloguj
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <div className="px-4 pt-6 md:px-6">
+          <p className="text-xl font-semibold">Cześć Michał</p>
+          <p className="mt-0.5 text-xs text-muted first-letter:uppercase">
+            {dataPoPolsku(dzis)} · tydzień {numerTygodnia(dzis)}
+          </p>
+          <main className="pt-6">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-card md:hidden">
+        {glowne.map(({ sciezka, nazwa, Ikona }) => (
+          <NavLink
+            key={sciezka}
+            to={sciezka}
+            end
+            onClick={() => setWiecej(false)}
+            className={({ isActive }) =>
+              `${dolnaPozycja} ${isActive ? 'text-accent-2' : 'text-muted'}`
+            }
+          >
+            <Ikona size={20} />
+            {nazwa}
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={() => setWiecej((v) => !v)}
+          aria-expanded={wiecej}
+          className={`${dolnaPozycja} cursor-pointer ${wiecej || wWiecej ? 'text-accent-2' : 'text-muted'}`}
+        >
+          <Ellipsis size={20} />
+          Więcej
+        </button>
+
+        {wiecej && (
+          <div className="absolute right-2 bottom-full mb-2 w-48 rounded-2xl border border-white/10 bg-card p-2">
+            {reszta.map(({ sciezka, nazwa, Ikona }) => (
+              <NavLink
+                key={sciezka}
+                to={sciezka}
+                onClick={() => setWiecej(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm ${
+                    isActive ? 'bg-accent/20 text-ink' : 'text-muted'
+                  }`
+                }
+              >
+                <Ikona size={16} />
+                {nazwa}
+              </NavLink>
+            ))}
+          </div>
+        )}
+      </nav>
+    </div>
+  )
+}

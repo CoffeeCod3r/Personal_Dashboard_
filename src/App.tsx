@@ -1,22 +1,29 @@
-import { Target } from 'lucide-react'
-import { Route, Routes } from 'react-router-dom'
-
-function Start() {
-  return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="rounded-2xl border border-line bg-card p-8 text-center">
-        <Target className="mx-auto mb-3 text-accent" size={28} />
-        <h1 className="text-2xl font-semibold">Cele 2027</h1>
-        <p className="mt-1 text-xs text-muted">Projekt działa. Zażółć gęślą jaźń.</p>
-      </div>
-    </main>
-  )
-}
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import { useSession } from './lib/auth'
+import { strony } from './nav'
+import Login from './pages/Login'
 
 export default function App() {
+  const session = useSession()
+
+  if (session === undefined) {
+    return <p className="p-8 text-center text-xs text-muted">Ładowanie…</p>
+  }
+  if (!session) return <Login />
+
   return (
     <Routes>
-      <Route path="*" element={<Start />} />
+      <Route element={<Layout email={session.user.email ?? ''} />}>
+        {strony.map((s) => (
+          <Route
+            key={s.sciezka}
+            path={s.sciezka}
+            element={<h1 className="text-2xl font-semibold">{s.nazwa}</h1>}
+          />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
     </Routes>
   )
 }
