@@ -85,6 +85,14 @@ export async function usunKamien(id: string): Promise<void> {
   sprawdz(wynik, 'Nie udało się usunąć kamienia milowego.')
 }
 
+/** Zmienia current_value celu o `zmiana`, licząc od świeżej wartości z bazy. */
+export async function zmienCel(goalId: string, zmiana: number): Promise<Cel> {
+  const wynik = await supabase.from('goals').select('current_value').eq('id', goalId).single()
+  const { current_value } = sprawdz(wynik, 'Nie udało się pobrać celu.')
+  // zaokrąglenie, żeby 0.1 + 0.2 nie zapisało się jako 0.30000000000000004
+  return zapiszWartosc(goalId, Math.round((Number(current_value) + zmiana) * 100) / 100)
+}
+
 /** Postęp 0–1. Ten sam wzór działa dla celów liczonych w górę i w dół (długi). */
 export function postep(c: Cel) {
   const droga = c.start_value - c.target_value

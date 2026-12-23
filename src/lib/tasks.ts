@@ -1,5 +1,5 @@
 import { naTekst, pierwszyDzienMiesiaca, poniedzialek } from './date'
-import { zapiszWartosc, type Cel } from './goals'
+import { zmienCel, type Cel } from './goals'
 import { supabase } from './supabase'
 
 export type Czestotliwosc = 'daily' | 'weekly' | 'monthly' | 'once'
@@ -117,14 +117,6 @@ export async function pobierzOdhaczenia(zadania: Zadanie[]): Promise<Odhaczenie[
     .gte('period_start', od)
     .order('done_at')
   return sprawdz(wynik, 'Nie udało się pobrać postępu zadań.')
-}
-
-/** Zmienia current_value celu o `zmiana`, licząc od świeżej wartości z bazy. */
-async function zmienCel(goalId: string, zmiana: number): Promise<Cel> {
-  const wynik = await supabase.from('goals').select('current_value').eq('id', goalId).single()
-  const { current_value } = sprawdz(wynik, 'Nie udało się pobrać celu.')
-  // zaokrąglenie, żeby 0.1 + 0.2 nie zapisało się jako 0.30000000000000004
-  return zapiszWartosc(goalId, Math.round((Number(current_value) + zmiana) * 100) / 100)
 }
 
 export async function odhacz(z: Zadanie): Promise<{ odhaczenie: Odhaczenie; cel?: Cel }> {
