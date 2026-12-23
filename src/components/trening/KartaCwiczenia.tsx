@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { krotkaData, naTekst } from '../../lib/date'
+import { odblokuj } from '../../lib/odblokuj'
 import {
+  czyRekord,
   jednostka,
   norma,
   opisWyniku,
@@ -52,8 +54,7 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
     setBlad('')
     setTrwa(true)
     try {
-      onZapisano(
-        await zapiszWynik(
+      const zapisany = await zapiszWynik(
           {
             exercise_id: cwiczenie.id,
             plan_day_id: pozycja.plan_day_id,
@@ -64,8 +65,13 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
             total: ciezar ? null : y,
           },
           dzisiejszy,
-        ),
-      )
+        )
+      onZapisano(zapisany)
+      // poprawka tego samego dnia nie świętuje drugi raz
+      const juzByl = dzisiejszy && czyRekord(dzisiejszy, wyniki, cwiczenie.kind)
+      if (!juzByl && czyRekord(zapisany, wyniki, cwiczenie.kind)) {
+        odblokuj({ naglowek: 'Nowy rekord!', tytul: cwiczenie.name, opis: opisWyniku(zapisany, cwiczenie.kind) })
+      }
     } catch (err) {
       setBlad((err as Error).message)
     }

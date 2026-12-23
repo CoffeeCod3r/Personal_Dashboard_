@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import Szkielet from '../components/motion/Szkielet'
 import { EASE } from '../components/motion/ustawienia'
+import ZakladkaPostep from '../components/trening/ZakladkaPostep'
 import ZakladkaTrening from '../components/trening/ZakladkaTrening'
 import { Dumbbell, History, PersonStanding, Scale, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
@@ -130,11 +131,8 @@ export default function Zdrowie() {
       )}
       {!dane && !blad && <Szkielet ile={3} />}
 
-      {(zakladka === 'Postęp' || zakladka === 'Sylwetka') && (
-        <p className="text-xs text-muted">
-          {zakladka === 'Postęp' ? 'Wykresy siły i rekordy pojawią się w etapie 6C.' : 'Zdjęcia sylwetki pojawią się w etapie 6D.'}
-        </p>
-      )}
+      {zakladka === 'Postęp' && <ZakladkaPostep />}
+      {zakladka === 'Sylwetka' && <p className="text-xs text-muted">Zdjęcia sylwetki pojawią się w etapie 6D.</p>}
 
       {dane && zakladka === 'Trening' && (
         <div className="grid items-start gap-4 lg:grid-cols-3">

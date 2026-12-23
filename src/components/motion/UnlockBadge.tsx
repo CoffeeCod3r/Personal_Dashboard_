@@ -48,7 +48,8 @@ export default function UnlockBadge() {
               <span className="mb-3 inline-flex rounded-2xl bg-linear-to-br from-accent to-accent-2 p-3">
                 <Trophy size={odznaka.duza ? 40 : 28} />
               </span>
-              <p className={`font-semibold ${odznaka.duza ? 'text-2xl' : 'text-lg'}`}>Odblokowano!</p>
+              <p className={`font-semibold ${odznaka.duza ? 'text-2xl' : 'text-lg'}`}>{odznaka.naglowek ?? 'Odblokowano!'}
+              </p>
               <p className="mt-1 text-sm break-words">{odznaka.tytul}</p>
               {odznaka.opis && <p className="mt-1 text-xs text-muted">{odznaka.opis}</p>}
             </motion.div>
