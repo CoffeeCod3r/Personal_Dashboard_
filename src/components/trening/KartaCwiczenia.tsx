@@ -7,6 +7,7 @@ import {
   norma,
   opisWyniku,
   podpowiedz,
+  przeliczCele,
   zakres,
   zapiszWynik,
   type Cwiczenie,
@@ -36,6 +37,8 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
 
   const [a, setA] = useState(tekst(ciezar ? dzisiejszy?.weight_kg : dzisiejszy?.sets_done))
   const [b, setB] = useState(tekst(ciezar ? dzisiejszy?.weakest_set_reps : dzisiejszy?.total))
+  const czas = cwiczenie.kind === 'time'
+  const [c, setC] = useState(tekst(dzisiejszy?.best_hold_sec))
   const [blad, setBlad] = useState('')
   const [trwa, setTrwa] = useState(false)
 
@@ -47,6 +50,11 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
     const dobre = ciezar
       ? x !== null && x >= 0 && x <= 500 && (y === null || calkowita(y))
       : x !== null && y !== null && calkowita(x) && calkowita(y)
+    const z = czas ? naLiczbe(c) : null
+    if (z !== null && !calkowita(z)) {
+      setBlad('Najdłuższe utrzymanie to całkowita liczba sekund.')
+      return
+    }
     if (!dobre) {
       setBlad(ciezar ? 'Wpisz ciężar, np. 17,5, i całkowitą liczbę powtórzeń.' : 'Wpisz dwie liczby całkowite.')
       return
@@ -63,6 +71,7 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
             weakest_set_reps: ciezar ? y : null,
             sets_done: ciezar ? null : x,
             total: ciezar ? null : y,
+            best_hold_sec: z,
           },
           dzisiejszy,
         )
@@ -72,6 +81,7 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
       if (!juzByl && czyRekord(zapisany, wyniki, cwiczenie.kind)) {
         odblokuj({ naglowek: 'Nowy rekord!', tytul: cwiczenie.name, opis: opisWyniku(zapisany, cwiczenie.kind) })
       }
+      await przeliczCele(cwiczenie)
     } catch (err) {
       setBlad((err as Error).message)
     }
@@ -121,6 +131,12 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
           {ciezar ? 'Najsłabsza seria (powt.)' : cwiczenie.kind === 'time' ? 'Sekundy razem' : 'Powtórzenia razem'}
           <input inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} className={pole} />
         </label>
+        {czas && (
+          <label className="w-full">
+            Najdłuższe utrzymanie (s)
+            <input inputMode="numeric" value={c} onChange={(e) => setC(e.target.value)} className={pole} />
+          </label>
+        )}
         <button
           type="submit"
           disabled={trwa}
@@ -153,6 +169,11 @@ export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano 
         </p>
       )}
       <p className="mt-1 text-[11px]">{podpowiedz(cwiczenie.kind, pozycja, ostatni)}</p>
+      {cwiczenie.name === 'Wyciskanie sztangi na ławce płaskiej' && (
+        <p className="mt-1 text-[10px] text-muted">
+          Cięższe serie z asekuracją. Maksa nie testujesz – liczy się z serii po 5–8.
+        </p>
+      )}
     </li>
   )
 }

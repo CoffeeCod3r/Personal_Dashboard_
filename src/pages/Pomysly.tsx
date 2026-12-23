@@ -2,7 +2,7 @@ import Szkielet from '../components/motion/Szkielet'
 import { Lightbulb, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { krotkaData, naTekst } from '../lib/date'
-import { pobierzCele, type Cel } from '../lib/goals'
+import { pobierzCele, wszystkie, type Cel } from '../lib/goals'
 import {
   LIMIT_W_REALIZACJI,
   pobierzPomysly,
@@ -32,7 +32,7 @@ export default function Pomysly() {
   useEffect(() => {
     pobierz()
     pobierzCele()
-      .then(setCele)
+      .then((c) => setCele(wszystkie(c)))
       .catch(() => {})
     window.addEventListener(ZAPISANO_POMYSL, pobierz)
     return () => window.removeEventListener(ZAPISANO_POMYSL, pobierz)

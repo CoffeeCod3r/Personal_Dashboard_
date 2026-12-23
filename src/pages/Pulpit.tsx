@@ -9,7 +9,7 @@ import PostepMiesiaca from '../components/pulpit/PostepMiesiaca'
 import { NastepnyKamien, OdAgentow, OstatniaAktywnosc, TwojeCele } from '../components/pulpit/PrawaKolumna'
 import Treningi from '../components/pulpit/Treningi'
 import TaskBoard from '../components/TaskBoard'
-import { pobierzCele, type Cel } from '../lib/goals'
+import { pobierzCele, podmienCel, wszystkie, type Cel } from '../lib/goals'
 import {
   miesiac,
   pobierzDniZadan,
@@ -36,7 +36,7 @@ export default function Pulpit() {
   const { trwa: splash } = useContext(SplashContext)
 
   const podmien = useCallback(
-    (nowy: Cel) => setCele((l) => l.map((c) => (c.id === nowy.id ? nowy : c))),
+    (nowy: Cel) => setCele((l) => podmienCel(l, nowy)),
     [],
   )
   const stan = useZadania(podmien)
@@ -143,9 +143,9 @@ export default function Pulpit() {
 
       <div className="min-w-0 space-y-4">
         <TwojeCele cele={cele} />
-        <NastepnyKamien kamienie={dane.kamienie} cele={cele} />
+        <NastepnyKamien kamienie={dane.kamienie} cele={wszystkie(cele)} />
         <motion.div variants={karta}>
-          <TaskBoard stan={stan} cele={cele} />
+          <TaskBoard stan={stan} cele={wszystkie(cele)} />
         </motion.div>
         <OstatniaAktywnosc wpisy={dane.ostatnie} />
         <OdAgentow notatki={dane.notatki} />

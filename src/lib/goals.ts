@@ -12,6 +12,9 @@ export type Cel = {
   target_value: number
   unit: string
   deadline: string | null
+  parent_id: string | null
+  exercise_id: string | null
+  podcele?: Cel[]
 }
 
 export type Kamien = {
@@ -22,7 +25,7 @@ export type Kamien = {
   done: boolean
 }
 
-const POLA_CELU = 'id, nr, title, area, start_value, current_value, target_value, unit, deadline'
+const POLA_CELU = 'id, nr, title, area, start_value, current_value, target_value, unit, deadline, parent_id, exercise_id'
 const POLA_KAMIENIA = 'id, goal_id, title, due_date, done'
 
 /** Zamienia błąd Supabase na komunikat po polsku. */
@@ -36,7 +39,37 @@ function sprawdz<T>(wynik: { data: T; error: unknown }, komunikat: string): NonN
 
 export async function pobierzCele(): Promise<Cel[]> {
   const wynik = await supabase.from('goals').select(POLA_CELU).order('nr')
-  return sprawdz(wynik, 'Nie udało się pobrać celów.')
+  const wszystkieCele: Cel[] = sprawdz(wynik, 'Nie udało się pobrać celów.')
+  // na listach są tylko cele główne; podcele siedzą w środku swojego celu
+  return wszystkieCele
+    .filter((c) => !c.parent_id)
+    .map((c) => ({ ...c, podcele: wszystkieCele.filter((p) => p.parent_id === c.id) }))
+}
+
+/** Cele razem z podcelami, np. do szukania po id. */
+export const wszystkie = (cele: Cel[]) => cele.flatMap((c) => [c, ...(c.podcele ?? [])])
+
+/** Wstawia zapisany cel albo podcel na listę (baza nie zwraca podcelów, więc je zostawiamy). */
+export const podmienCel = (lista: Cel[], nowy: Cel): Cel[] =>
+  lista.map((c) =>
+    c.id === nowy.id
+      ? { ...nowy, podcele: c.podcele }
+      : { ...c, podcele: c.podcele?.map((p) => (p.id === nowy.id ? nowy : p)) },
+  )
+
+/** goal_id → tytuł najbliższego nieodhaczonego kamienia. */
+export async function pobierzNastepne(goalIds: string[]): Promise<Record<string, string>> {
+  if (goalIds.length === 0) return {}
+  const wynik = await supabase
+    .from('milestones')
+    .select(POLA_KAMIENIA)
+    .in('goal_id', goalIds)
+    .eq('done', false)
+    .order('due_date', { nullsFirst: false })
+  const kamienie: Kamien[] = sprawdz(wynik, 'Nie udało się pobrać kamieni milowych.')
+  const pierwsze: Record<string, string> = {}
+  for (const k of kamienie) pierwsze[k.goal_id] ??= k.title
+  return pierwsze
 }
 
 export async function zapiszWartosc(id: string, current_value: number): Promise<Cel> {
@@ -106,8 +139,14 @@ export async function zmienCel(goalId: string, zmiana: number): Promise<Cel> {
   return zapiszWartosc(goalId, Math.round((Number(current_value) + zmiana) * 100) / 100)
 }
 
-/** Postęp 0–1. Ten sam wzór działa dla celów liczonych w górę i w dół (długi). */
-export function postep(c: Cel) {
+/** Postęp 0–1. Cel z podcelami: średnia z własnego postępu i postępu podcelów. */
+export function postep(c: Cel): number {
+  const czesci = [postepWlasny(c), ...(c.podcele ?? []).map(postep)]
+  return czesci.reduce((s, p) => s + p, 0) / czesci.length
+}
+
+/** Ten sam wzór działa dla celów liczonych w górę i w dół (długi). */
+function postepWlasny(c: Cel) {
   const droga = c.start_value - c.target_value
   if (droga === 0) return c.current_value === c.target_value ? 1 : 0
   return Math.min(1, Math.max(0, (c.start_value - c.current_value) / droga))

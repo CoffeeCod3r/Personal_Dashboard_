@@ -1,4 +1,6 @@
 import { naTekst } from './date'
+import { odhaczKamien, pobierzKamienie, zapiszWartosc } from './goals'
+import { odblokuj } from './odblokuj'
 import { supabase } from './supabase'
 import { ileZrobione, odhacz, pobierzOdhaczenia, pobierzZadania } from './tasks'
 
@@ -42,13 +44,14 @@ export type Wynik = {
   weakest_set_reps: number | null
   sets_done: number | null
   total: number | null
+  best_hold_sec: number | null
 }
 
 export const ZADANIE_TRENING = 'Trening (siłownia albo kalistenika)'
 
 const POLA_CWICZENIA = 'id, name, muscles, equipment, kind, tips'
 const POLA_POZYCJI = 'id, plan_day_id, exercise_id, position, sets, rep_min, rep_max, rest, optional'
-const POLA_WYNIKU = 'id, exercise_id, plan_day_id, date, weight_kg, weakest_set_reps, sets_done, total'
+const POLA_WYNIKU = 'id, exercise_id, plan_day_id, date, weight_kg, weakest_set_reps, sets_done, total, best_hold_sec'
 
 /* ---------- zasady ---------- */
 
@@ -81,7 +84,8 @@ export function opisWyniku(w: Wynik, typ: TypCwiczenia) {
     const ciezar = w.weight_kg === null ? '?' : ileKg(Number(w.weight_kg))
     return w.weakest_set_reps === null ? ciezar : `${ciezar}, najsłabsza seria ${w.weakest_set_reps} powt.`
   }
-  return `${w.sets_done ?? '?'} ser., razem ${w.total ?? '?'} ${jednostka(typ)}`
+  const najdluzej = w.best_hold_sec == null ? '' : `, najdłużej ${w.best_hold_sec} s`
+  return `${w.sets_done ?? '?'} ser., razem ${w.total ?? '?'} ${jednostka(typ)}${najdluzej}`
 }
 
 /** Podwójna progresja: co zrobić dziś na podstawie ostatniego wpisu. */
@@ -121,6 +125,68 @@ export function moc(w: Wynik, typ: TypCwiczenia) {
 export function czyRekord(wynik: Wynik, wyniki: Wynik[], typ: TypCwiczenia) {
   const wczesniej = wyniki.filter((w) => w.exercise_id === wynik.exercise_id && w.date < wynik.date)
   return wczesniej.length > 0 && moc(wynik, typ) > Math.max(...wczesniej.map((w) => moc(w, typ)))
+}
+
+/* ---------- cele z treningów ---------- */
+
+/** Wartość celu z jednego wpisu: szacowany maks (co 0,5 kg) albo najdłuższe utrzymanie. */
+export function wartoscCelu(w: Wynik, typ: TypCwiczenia): number | null {
+  if (typ === 'time') return w.best_hold_sec
+  if (typ !== 'weight' || w.weight_kg === null || w.weakest_set_reps === null) return null
+  return Math.round(moc(w, typ) * 2) / 2
+}
+
+/** Próg z nazwy kamienia. Tylko te dwa wzory – np. „Kruk 10 s” dotyczy innego ćwiczenia. */
+export function progKamienia(tytul: string, typ: TypCwiczenia): number | null {
+  const wzor = typ === 'weight' ? /^Szacowany maks (\d+(?:[.,]\d+)?) kg/ : /(\d+) s bez ściany$/
+  const trafienie = tytul.match(wzor)
+  return trafienie ? Number(trafienie[1].replace(',', '.')) : null
+}
+
+/** Po zapisie wyniku: liczy cele powiązane z ćwiczeniem i odhacza zdobyte kamienie. */
+export async function przeliczCele(cwiczenie: Cwiczenie): Promise<void> {
+  const blad = 'Wynik zapisany, ale nie udało się przeliczyć celu.'
+  const cele = sprawdz(
+    await supabase.from('goals').select('id, title, current_value').eq('exercise_id', cwiczenie.id),
+    blad,
+  )
+  if (cele.length === 0) return
+  const wyniki = sprawdz(
+    await supabase.from('exercise_logs').select(POLA_WYNIKU).eq('exercise_id', cwiczenie.id),
+    blad,
+  ) as Wynik[]
+  const wartosci = wyniki.flatMap((w) => wartoscCelu(w, cwiczenie.kind) ?? [])
+  if (wartosci.length === 0) return
+  const najlepsza = Math.max(...wartosci)
+
+  for (const cel of cele) {
+    if (Number(cel.current_value) !== najlepsza) await zapiszWartosc(cel.id, najlepsza)
+    for (const k of await pobierzKamienie(cel.id)) {
+      const prog = progKamienia(k.title, cwiczenie.kind)
+      if (k.done || prog === null || najlepsza < prog) continue
+      await odhaczKamien(k.id, true)
+      odblokuj({ tytul: k.title, opis: cel.title })
+    }
+  }
+}
+
+/** Wartości celu w kolejnych dniach, od najstarszej. */
+export async function pobierzHistorieCelu(exerciseId: string) {
+  const blad = 'Nie udało się pobrać wyników.'
+  const { kind } = sprawdz(await supabase.from('exercises').select('kind').eq('id', exerciseId).single(), blad) as {
+    kind: TypCwiczenia
+  }
+  const wyniki = sprawdz(
+    await supabase.from('exercise_logs').select(POLA_WYNIKU).eq('exercise_id', exerciseId).order('date'),
+    blad,
+  ) as Wynik[]
+  return {
+    jedn: kind === 'time' ? 's' : 'kg',
+    punkty: wyniki.flatMap((w) => {
+      const v = wartoscCelu(w, kind)
+      return v === null ? [] : [{ data: w.date, v }]
+    }),
+  }
 }
 
 /* ---------- baza ---------- */

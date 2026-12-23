@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import FormularzZadania from '../components/FormularzZadania'
 import { krotkaData } from '../lib/date'
-import { pobierzCele, type Cel } from '../lib/goals'
+import { pobierzCele, wszystkie, type Cel } from '../lib/goals'
 import { etykietaCelu, nazwyCzestotliwosci, type Czestotliwosc, type Zadanie } from '../lib/tasks'
 import { useZadania } from '../lib/useZadania'
 
@@ -24,7 +24,7 @@ export default function Tydzien() {
 
   useEffect(() => {
     pobierzCele()
-      .then(setCele)
+      .then((c) => setCele(wszystkie(c)))
       .catch((e: Error) => setBladCelow(e.message))
   }, [])
 

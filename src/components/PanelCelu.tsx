@@ -17,6 +17,7 @@ import Ptaszek from './motion/Ptaszek'
 import Szkielet from './motion/Szkielet'
 import { EASE } from './motion/ustawienia'
 import PasekPostepu from './PasekPostepu'
+import WykresCelu from './trening/WykresCelu'
 import Wartosc from './Wartosc'
 
 const pole =
@@ -27,9 +28,14 @@ const przycisk =
 const poTerminie = (a: Kamien, b: Kamien) =>
   (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') || a.title.localeCompare(b.title, 'pl')
 
-type Props = { cel: Cel; onZmiana: (cel: Cel) => void; onZamknij: () => void }
+type Props = {
+  cel: Cel
+  zadania: { id: string; tytul: string; postep: string }[]
+  onZmiana: (cel: Cel) => void
+  onZamknij: () => void
+}
 
-export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
+export default function PanelCelu({ cel, zadania, onZmiana, onZamknij }: Props) {
   const [wartosc, setWartosc] = useState(String(cel.current_value).replace('.', ','))
   const [kamienie, setKamienie] = useState<Kamien[] | null>(null)
   const [tytul, setTytul] = useState('')
@@ -120,7 +126,7 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
         <header className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] text-muted">
-              Cel {cel.nr} · {cel.area}
+              {cel.parent_id ? 'Podcel celu 7' : `Cel ${cel.nr}`} · {cel.area}
             </p>
             <h2 className="text-lg font-semibold">{cel.title}</h2>
           </div>
@@ -138,6 +144,9 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
         <section className="space-y-2">
           <Wartosc cel={cel} />
           <PasekPostepu wartosc={postep(cel)} />
+          {cel.exercise_id ? (
+            <p className="pt-2 text-[11px] text-muted">Ta wartość liczy się sama z treningów.</p>
+          ) : (
           <form onSubmit={zapiszObecna} className="flex items-end gap-2 pt-2">
             <label className="flex-1 text-xs text-muted">
               Obecna wartość ({cel.unit})
@@ -152,7 +161,29 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
               Zapisz
             </button>
           </form>
+          )}
         </section>
+
+        {cel.exercise_id && (
+          <section>
+            <h3 className="mb-2 text-sm font-medium">Wyniki ćwiczenia</h3>
+            <WykresCelu exerciseId={cel.exercise_id} />
+          </section>
+        )}
+
+        {zadania.length > 0 && (
+          <section>
+            <h3 className="mb-2 text-sm font-medium">Zadania</h3>
+            <ul className="space-y-1">
+              {zadania.map((z) => (
+                <li key={z.id} className="flex justify-between gap-3 rounded-xl bg-shell px-3 py-2.5 text-xs">
+                  <span className="min-w-0">{z.tytul}</span>
+                  <span className="whitespace-nowrap text-muted">{z.postep}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {blad && (
           <p role="alert" className="text-xs text-minus">

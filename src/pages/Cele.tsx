@@ -6,9 +6,11 @@ import PasekPostepu from '../components/PasekPostepu'
 import TaskBoard from '../components/TaskBoard'
 import Wartosc from '../components/Wartosc'
 import { krotkaData, opisDni } from '../lib/date'
-import { pobierzCele, postep, type Cel } from '../lib/goals'
+import { pobierzCele, pobierzNastepne, podmienCel, postep, wszystkie, type Cel } from '../lib/goals'
 import { czyAktywne, ileZrobione } from '../lib/tasks'
 import { useZadania } from '../lib/useZadania'
+
+const liczba = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 export default function Cele() {
   const [cele, setCele] = useState<Cel[] | null>(null)
@@ -24,14 +26,28 @@ export default function Cele() {
 
   useEffect(pobierz, [pobierz])
 
-  const podmien = useCallback(
-    (nowy: Cel) => setCele((lista) => lista?.map((c) => (c.id === nowy.id ? nowy : c)) ?? null),
-    [],
-  )
+  const podmien = useCallback((nowy: Cel) => setCele((lista) => lista && podmienCel(lista, nowy)), [])
+  const [nastepne, setNastepne] = useState<Record<string, string>>({})
+
+  // po zamknięciu panelu kamienie podcelów mogły się zmienić
+  useEffect(() => {
+    if (!cele || wybrany) return
+    pobierzNastepne(cele.flatMap((c) => c.podcele ?? []).map((p) => p.id))
+      .then(setNastepne)
+      .catch((e: Error) => setBlad(e.message))
+  }, [cele, wybrany])
   const stan = useZadania(podmien)
 
   const zamknij = useCallback(() => setWybrany(null), [])
-  const cel = cele?.find((c) => c.id === wybrany)
+  const cel = wszystkie(cele ?? []).find((c) => c.id === wybrany)
+  const zadaniaCelu = (id: string) =>
+    (stan.zadania ?? [])
+      .filter((z) => z.goal_id === id && czyAktywne(z))
+      .map((z) => ({
+        id: z.id,
+        tytul: z.title,
+        postep: `${Math.min(ileZrobione(z, stan.odhaczenia), z.times_per_period)} z ${z.times_per_period}`,
+      }))
 
   return (
     <>
@@ -54,18 +70,17 @@ export default function Cele() {
 
       <div className="grid items-start gap-4 xl:grid-cols-[2fr_1fr]">
       <div className="xl:order-last">
-        <TaskBoard stan={stan} cele={cele ?? []} />
+        <TaskBoard stan={stan} cele={wszystkie(cele ?? [])} />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {cele?.map((c) => (
-          <button
+          <div
             key={c.id}
-            type="button"
-            onClick={() => setWybrany(c.id)}
-            className={`unosi flex cursor-pointer flex-col gap-3 rounded-2xl border bg-card p-5 text-left ${
+            className={`unosi flex flex-col rounded-2xl border bg-card ${
               postep(c) >= 1 ? 'zloty' : 'border-line hover:border-accent/40'
             }`}
           >
+          <button type="button" onClick={() => setWybrany(c.id)} className="flex cursor-pointer flex-col gap-3 p-5 text-left">
             <span className="flex items-start gap-3">
               <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
                 <Target size={16} />
@@ -86,18 +101,29 @@ export default function Cele() {
                 {krotkaData(c.deadline)} · {opisDni(c.deadline)}
               </span>
             )}
-            {stan.zadania
-              ?.filter((z) => z.goal_id === c.id && czyAktywne(z))
-              .map((z) => (
-                <span key={z.id} className="flex justify-between gap-3 text-[11px] text-muted">
-                  <span className="min-w-0 truncate">{z.title}</span>
-                  <span className="whitespace-nowrap">
-                    {Math.min(ileZrobione(z, stan.odhaczenia), z.times_per_period)} z{' '}
-                    {z.times_per_period}
-                  </span>
-                </span>
-              ))}
+            {zadaniaCelu(c.id).map((z) => (
+              <span key={z.id} className="flex justify-between gap-3 text-[11px] text-muted">
+                <span className="min-w-0 truncate">{z.tytul}</span>
+                <span className="whitespace-nowrap">{z.postep}</span>
+              </span>
+            ))}
           </button>
+          {c.podcele?.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setWybrany(p.id)}
+              className="mx-3 mb-3 flex cursor-pointer flex-col gap-1.5 rounded-xl bg-shell p-3 text-left"
+            >
+              <span className="text-xs font-medium">{p.title}</span>
+              <span className="text-[11px] text-muted">
+                {liczba.format(Number(p.current_value))} / {liczba.format(Number(p.target_value))} {p.unit}
+              </span>
+              <PasekPostepu wartosc={postep(p)} />
+              {nastepne[p.id] && <span className="text-[11px] text-muted">Następne: {nastepne[p.id]}</span>}
+            </button>
+          ))}
+          </div>
         ))}
       </div>
       </div>
@@ -106,6 +132,7 @@ export default function Cele() {
         <PanelCelu
           key={cel.id}
           cel={cel}
+          zadania={zadaniaCelu(cel.id)}
           onZamknij={zamknij}
           onZmiana={podmien}
         />

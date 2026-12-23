@@ -32,6 +32,7 @@ import Szkielet from '../motion/Szkielet'
 import { kaskada } from '../motion/ustawienia'
 import Karta from '../pulpit/Karta'
 import AnalizaCwiczenia from './AnalizaCwiczenia'
+import CeleSilowe from './CeleSilowe'
 import { bezRoku, dymek, os } from './wykres'
 
 const liczba = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
@@ -301,6 +302,7 @@ export default function ZakladkaPostep() {
         <KartaLiczby Ikona={Flame} tytul="Indeks siły" jedn="kg" licz={(d) => indeksSily(dane, d)} />
         <KartaLiczby Ikona={CalendarCheck} tytul="Seria tygodni" licz={(d) => seriaTygodni(dane.treningi, naTydzien, d)} />
       </div>
+      <CeleSilowe />
       <SilaWCzasie dane={dane} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <AnalizaCwiczenia dane={dane} />

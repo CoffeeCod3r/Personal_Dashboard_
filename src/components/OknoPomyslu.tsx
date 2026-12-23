@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Lightbulb, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type KeyboardEvent as KlawiszReact } from 'react'
-import { pobierzCele, type Cel } from '../lib/goals'
+import { pobierzCele, wszystkie, type Cel } from '../lib/goals'
 import { dodajPomysl, kategorie, ZAPISANO_POMYSL } from '../lib/ideas'
 import { EASE } from './motion/ustawienia'
 
@@ -21,7 +21,7 @@ export default function OknoPomyslu({ onZamknij, onZapisano }: Props) {
   useEffect(() => {
     // Lista celów jest opcjonalna – bez niej pomysł i tak da się zapisać.
     pobierzCele()
-      .then(setCele)
+      .then((c) => setCele(wszystkie(c)))
       .catch(() => {})
   }, [])
 
