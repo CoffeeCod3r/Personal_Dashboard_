@@ -99,3 +99,8 @@ export function postep(c: Cel) {
   if (droga === 0) return c.current_value === c.target_value ? 1 : 0
   return Math.min(1, Math.max(0, (c.start_value - c.current_value) / droga))
 }
+
+export async function idCelu(nr: number): Promise<string> {
+  const wynik = await supabase.from('goals').select('id').eq('nr', nr).single()
+  return sprawdz(wynik, `Nie udało się znaleźć celu nr ${nr}.`).id
+}

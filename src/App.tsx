@@ -7,11 +7,12 @@ import Cele from './pages/Cele'
 import Dlugi from './pages/Dlugi'
 import Finanse from './pages/Finanse'
 import Login from './pages/Login'
+import Natalia from './pages/Natalia'
 import Pomysly from './pages/Pomysly'
 import Pulpit from './pages/Pulpit'
 import Tydzien from './pages/Tydzien'
+import Zdrowie from './pages/Zdrowie'
 
-// Strony spoza tej listy pokazują na razie sam tytuł.
 const gotowe: Record<string, ReactNode> = {
   '/': <Pulpit />,
   '/cele': <Cele />,
@@ -19,6 +20,8 @@ const gotowe: Record<string, ReactNode> = {
   '/finanse': <Finanse />,
   '/dlugi': <Dlugi />,
   '/tydzien': <Tydzien />,
+  '/zdrowie': <Zdrowie />,
+  '/natalia': <Natalia />,
 }
 
 export default function App() {
@@ -36,7 +39,7 @@ export default function App() {
           <Route
             key={s.sciezka}
             path={s.sciezka}
-            element={gotowe[s.sciezka] ?? <h1 className="text-2xl font-semibold">{s.nazwa}</h1>}
+            element={gotowe[s.sciezka]}
           />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
