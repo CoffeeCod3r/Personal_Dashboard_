@@ -113,6 +113,7 @@ export default function Dlugi() {
                         <p className={`truncate text-[13px] ${r.paid ? 'line-through' : ''}`}>
                           {wierzyciel(r.debt_id)}
                         </p>
+                        {r.note && <p className="text-[11px] break-words">{r.note}</p>}
                         <p className={`text-[11px] ${zalegla ? 'text-minus' : 'text-muted'}`}>
                           {krotkaData(r.due_date)}
                           {!r.paid && ` · ${opisDni(r.due_date)}`}

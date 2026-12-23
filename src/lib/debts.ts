@@ -4,9 +4,9 @@ import { zmienCel } from './goals'
 import { supabase } from './supabase'
 
 export type Dlug = { id: string; creditor: string; total: number }
-export type Rata = { id: string; debt_id: string; due_date: string; amount: number; paid: boolean }
+export type Rata = { id: string; debt_id: string; due_date: string; amount: number; paid: boolean; note: string | null }
 
-const POLA_RATY = 'id, debt_id, due_date, amount, paid'
+const POLA_RATY = 'id, debt_id, due_date, amount, paid, note'
 
 /** Po tym znaczniku w notatce rozpoznajemy wpis utworzony przez odhaczenie raty. */
 export const ZNACZNIK_RATY = 'rata:'
