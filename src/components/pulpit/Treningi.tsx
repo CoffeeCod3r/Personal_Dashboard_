@@ -28,7 +28,7 @@ export default function Treningi({ daty, naTydzien, className }: Props) {
           : 'Nie ma jeszcze treningów w tym miesiącu.'}
       </p>
       <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-        <div className="h-28 min-w-0 flex-1 rounded-xl border border-line p-2">
+        <div className="h-28 min-w-0 rounded-xl border border-line p-2 sm:flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dane} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
               <XAxis
