@@ -14,6 +14,7 @@ import { krotkaData, opisDni } from '../../lib/date'
 import { postep, type Cel, type Kamien } from '../../lib/goals'
 import type { Notatka, TypWpisu, Wpis } from '../../lib/pulpit'
 import { etykietaCelu } from '../../lib/tasks'
+import CountUp from '../motion/CountUp'
 import { Liczba } from '../Wartosc'
 import Karta from './Karta'
 import Polokrag from './Polokrag'
@@ -27,7 +28,9 @@ export function TwojeCele({ cele }: { cele: Cel[] }) {
         <p className="text-xs text-muted">Nie ma jeszcze celów.</p>
       ) : (
         <>
-          <p className="text-center text-2xl font-semibold">{Math.round(srednia * 100)}%</p>
+          <p className="text-center text-2xl font-semibold">
+            <CountUp n={Math.round(srednia * 100)} />%
+          </p>
           <div className="mx-auto w-full max-w-56">
             <Polokrag wartosc={srednia} opis={`Średni postęp celów ${Math.round(srednia * 100)}%`} />
           </div>

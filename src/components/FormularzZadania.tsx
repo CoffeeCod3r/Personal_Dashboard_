@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { naTekst } from '../lib/date'
 import type { Cel } from '../lib/goals'
 import type { Czestotliwosc, NoweZadanie, Zadanie } from '../lib/tasks'
@@ -50,7 +51,8 @@ export default function FormularzZadania({ zadanie, cele, blad, trwa, onZapisz, 
     if (ok) onZamknij()
   }
 
-  return (
+  // portal: karta z zadaniami porusza się na hover, a okno ma zostać na środku ekranu
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onZamknij} />
       <form
@@ -166,6 +168,7 @@ export default function FormularzZadania({ zadanie, cele, blad, trwa, onZapisz, 
           Zapisz
         </button>
       </form>
-    </div>
+    </div>,
+    document.body,
   )
 }

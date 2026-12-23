@@ -1,4 +1,5 @@
 import { CalendarDays, Target } from 'lucide-react'
+import Szkielet from '../components/motion/Szkielet'
 import { useCallback, useEffect, useState } from 'react'
 import PanelCelu from '../components/PanelCelu'
 import PasekPostepu from '../components/PasekPostepu'
@@ -44,7 +45,7 @@ export default function Cele() {
           </button>
         </div>
       )}
-      {cele === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {cele === null && !blad && <Szkielet />}
       {cele?.length === 0 && (
         <p className="text-xs text-muted">
           Nie ma jeszcze celów na tym koncie. Sprawdź, czy w schema.sql był Twój e-mail.
@@ -61,7 +62,9 @@ export default function Cele() {
             key={c.id}
             type="button"
             onClick={() => setWybrany(c.id)}
-            className="flex cursor-pointer flex-col gap-3 rounded-2xl border border-line bg-card p-5 text-left hover:border-accent/40"
+            className={`unosi flex cursor-pointer flex-col gap-3 rounded-2xl border bg-card p-5 text-left ${
+              postep(c) >= 1 ? 'zloty' : 'border-line hover:border-accent/40'
+            }`}
           >
             <span className="flex items-start gap-3">
               <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">

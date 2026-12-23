@@ -1,5 +1,8 @@
+import { motion } from 'framer-motion'
 import { Coins, Landmark, Wallet } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import Szkielet from '../components/motion/Szkielet'
+import { karta, kaskada, SplashContext } from '../components/motion/ustawienia'
 import KartaCele from '../components/pulpit/KartaCele'
 import MalaKarta from '../components/pulpit/MalaKarta'
 import PostepMiesiaca from '../components/pulpit/PostepMiesiaca'
@@ -30,6 +33,7 @@ export default function Pulpit() {
   const [cele, setCele] = useState<Cel[]>([])
   const [dniZadan, setDniZadan] = useState<string[]>([])
   const [blad, setBlad] = useState('')
+  const { trwa: splash } = useContext(SplashContext)
 
   const podmien = useCallback(
     (nowy: Cel) => setCele((l) => l.map((c) => (c.id === nowy.id ? nowy : c))),
@@ -56,7 +60,8 @@ export default function Pulpit() {
       .catch((e: Error) => setBlad(e.message))
   }, [stan.odhaczenia])
 
-  if (!dane) {
+  // czekamy też na koniec splasha, żeby wejście pulpitu było widać
+  if (!dane || splash) {
     return blad ? (
       <p role="alert" className="text-xs text-minus">
         {blad}{' '}
@@ -65,7 +70,7 @@ export default function Pulpit() {
         </button>
       </p>
     ) : (
-      <p className="text-xs text-muted">Ładowanie…</p>
+      <Szkielet ile={4} />
     )
   }
 
@@ -88,7 +93,12 @@ export default function Pulpit() {
   ]
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
+    <motion.div
+      variants={kaskada}
+      initial="ukryta"
+      animate="widoczna"
+      className="grid items-start gap-4 lg:grid-cols-3"
+    >
       {blad && (
         <p role="alert" className="text-xs text-minus lg:col-span-3">
           {blad}
@@ -134,10 +144,12 @@ export default function Pulpit() {
       <div className="min-w-0 space-y-4">
         <TwojeCele cele={cele} />
         <NastepnyKamien kamienie={dane.kamienie} cele={cele} />
-        <TaskBoard stan={stan} cele={cele} />
+        <motion.div variants={karta}>
+          <TaskBoard stan={stan} cele={cele} />
+        </motion.div>
         <OstatniaAktywnosc wpisy={dane.ostatnie} />
         <OdAgentow notatki={dane.notatki} />
       </div>
-    </div>
+    </motion.div>
   )
 }

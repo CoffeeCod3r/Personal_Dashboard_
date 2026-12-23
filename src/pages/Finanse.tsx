@@ -1,3 +1,4 @@
+import Szkielet from '../components/motion/Szkielet'
 import {
   ArrowUpRight,
   Briefcase,
@@ -219,7 +220,7 @@ export default function Finanse() {
         </Karta>
 
         <Karta Ikona={Wallet} tytul="Historia" className="lg:col-span-2">
-          {wpisy === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+          {wpisy === null && !blad && <Szkielet ile={2} />}
           {wpisy === null && blad && (
             <button type="button" onClick={pobierz} className="cursor-pointer text-left text-xs underline">
               Spróbuj ponownie

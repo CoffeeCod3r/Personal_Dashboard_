@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { karta } from '../motion/ustawienia'
 
 type Props = {
   Ikona: LucideIcon
@@ -12,8 +14,9 @@ type Props = {
 
 export default function Karta({ Ikona, tytul, akcja, wyrozniona, className = '', children }: Props) {
   return (
-    <section
-      className={`flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 ${
+    <motion.section
+      variants={karta}
+      className={`unosi flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 ${
         wyrozniona ? 'shadow-[0_0_60px_-25px_rgb(139_92_246/0.6)]' : ''
       } ${className}`}
     >
@@ -25,7 +28,7 @@ export default function Karta({ Ikona, tytul, akcja, wyrozniona, className = '',
         {akcja}
       </div>
       {children}
-    </section>
+    </motion.section>
   )
 }
 

@@ -1,4 +1,5 @@
-import { Check, Plus, Trash2, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { krotkaData, opisDni } from '../lib/date'
 import {
@@ -11,6 +12,10 @@ import {
   type Cel,
   type Kamien,
 } from '../lib/goals'
+import { odblokuj } from '../lib/odblokuj'
+import Ptaszek from './motion/Ptaszek'
+import Szkielet from './motion/Szkielet'
+import { EASE } from './motion/ustawienia'
 import PasekPostepu from './PasekPostepu'
 import Wartosc from './Wartosc'
 
@@ -87,6 +92,7 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
   function przelacz(kamien: Kamien) {
     zapisz(async () => {
       const zmieniony = await odhaczKamien(kamien.id, !kamien.done)
+      if (zmieniony.done) odblokuj({ tytul: zmieniony.title, opis: cel.title })
       setKamienie((k) => k!.map((x) => (x.id === zmieniony.id ? zmieniony : x)))
     })
   }
@@ -102,7 +108,10 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-black/60" onClick={onZamknij} />
-      <aside
+      <motion.aside
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        transition={{ duration: 0.3, ease: EASE }}
         role="dialog"
         aria-modal="true"
         aria-label={cel.title}
@@ -158,7 +167,7 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
 
         <section>
           <h3 className="mb-2 text-sm font-medium">Kamienie milowe</h3>
-          {kamienie === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+          {kamienie === null && !blad && <Szkielet ile={2} />}
           {kamienie?.length === 0 && (
             <p className="text-xs text-muted">Jeszcze nie ma kamieni. Dodaj pierwszy poniżej.</p>
           )}
@@ -176,7 +185,7 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
                     k.done ? 'border-accent bg-accent' : 'border-white/25'
                   }`}
                 >
-                  {k.done && <Check size={13} />}
+                  {k.done && <Ptaszek />}
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${k.done ? 'text-muted line-through' : ''}`}>{k.title}</p>
@@ -223,7 +232,7 @@ export default function PanelCelu({ cel, onZmiana, onZamknij }: Props) {
             </div>
           </form>
         </section>
-      </aside>
+      </motion.aside>
     </div>
   )
 }

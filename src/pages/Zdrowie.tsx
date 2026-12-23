@@ -1,3 +1,4 @@
+import Szkielet from '../components/motion/Szkielet'
 import { Dumbbell, History, PersonStanding, Scale, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -97,7 +98,7 @@ export default function Zdrowie() {
           {komunikat}
         </p>
       )}
-      {!dane && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {!dane && !blad && <Szkielet ile={3} />}
 
       {dane && (
         <div className="grid items-start gap-4 lg:grid-cols-3">

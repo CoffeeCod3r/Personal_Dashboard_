@@ -1,3 +1,4 @@
+import Szkielet from '../components/motion/Szkielet'
 import { CalendarHeart, Check, Heart, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import PasekPostepu from '../components/PasekPostepu'
@@ -86,7 +87,7 @@ export default function Natalia() {
           </button>
         </p>
       )}
-      {!randki && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {!randki && !blad && <Szkielet ile={2} />}
 
       {randki && (
         <div className="grid items-start gap-4 lg:grid-cols-3">

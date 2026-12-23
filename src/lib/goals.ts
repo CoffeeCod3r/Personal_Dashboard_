@@ -1,3 +1,5 @@
+import { dniDo } from './date'
+import { odblokuj } from './odblokuj'
 import { supabase } from './supabase'
 
 export type Cel = {
@@ -38,13 +40,24 @@ export async function pobierzCele(): Promise<Cel[]> {
 }
 
 export async function zapiszWartosc(id: string, current_value: number): Promise<Cel> {
+  // stan sprzed zapisu, żeby świętować tylko moment dojścia do 100%
+  const { data: przed } = await supabase.from('goals').select(POLA_CELU).eq('id', id).single()
   const wynik = await supabase
     .from('goals')
     .update({ current_value })
     .eq('id', id)
     .select(POLA_CELU)
     .single()
-  return sprawdz(wynik, 'Nie udało się zapisać wartości.')
+  const cel: Cel = sprawdz(wynik, 'Nie udało się zapisać wartości.')
+  if (przed && postep(przed) < 1 && postep(cel) >= 1) {
+    const dni = cel.deadline ? dniDo(cel.deadline) : 0
+    odblokuj({
+      tytul: cel.title,
+      opis: dni > 0 ? `Cel osiągnięty. Przed terminem o ${dni} ${dni === 1 ? 'dzień' : 'dni'}.` : 'Cel osiągnięty.',
+      duza: true,
+    })
+  }
+  return cel
 }
 
 export async function pobierzKamienie(goalId: string): Promise<Kamien[]> {

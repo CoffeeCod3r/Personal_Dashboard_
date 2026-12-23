@@ -1,7 +1,9 @@
-import { Check, ListChecks, Minus, Plus } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ListChecks, Minus, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { krotkaData, naTekst } from '../lib/date'
 import type { Cel } from '../lib/goals'
+import { odblokuj } from '../lib/odblokuj'
 import {
   etykietaCelu,
   ileZrobione,
@@ -12,6 +14,10 @@ import {
 } from '../lib/tasks'
 import type { StanZadan } from '../lib/useZadania'
 import FormularzZadania from './FormularzZadania'
+import Podskok from './motion/Podskok'
+import Ptaszek from './motion/Ptaszek'
+import Szkielet from './motion/Szkielet'
+import { EASE } from './motion/ustawienia'
 import PasekPostepu from './PasekPostepu'
 
 const zakladki: { id: Zakladka; nazwa: string; pusto: string }[] = [
@@ -24,6 +30,7 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
   const [zakladka, setZakladka] = useState<Zakladka>('dzis')
   const [formularz, setFormularz] = useState(false)
   const zamknij = useCallback(() => setFormularz(false), [])
+  const [pigulka, setPigulka] = useState<string | null>(null)
   const { zadania, odhaczenia, blad, trwa } = stan
 
   const gotowe = (z: Zadanie) => postepZadania(z, odhaczenia) >= 1
@@ -42,8 +49,20 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
     .map((z) => z.active_from)
     .sort()[0]
 
+  async function odhacz(z: Zadanie) {
+    // czy to było ostatnie niezrobione zadanie na dziś?
+    const naDzis = (zadania ?? []).filter((x) => wZakladce(x, 'dzis', odhaczenia))
+    const ostatnie =
+      naDzis.some((x) => x.id === z.id) &&
+      naDzis.every((x) => x.id === z.id || gotowe(x)) &&
+      ileZrobione(z, odhaczenia) + 1 === z.times_per_period
+    if (!(await stan.odhacz(z))) return
+    if (z.goal_id && z.goal_increment > 0) setPigulka(z.id)
+    if (ostatnie) odblokuj({ tytul: 'Wszystkie zadania na dziś', opis: 'Dzień zamknięty.' })
+  }
+
   return (
-    <section className="rounded-2xl border border-line bg-card p-5 shadow-[0_0_60px_-25px_rgb(139_92_246/0.6)]">
+    <section className="unosi rounded-2xl border border-line bg-card p-5 shadow-[0_0_60px_-25px_rgb(139_92_246/0.6)]">
       <div className="mb-4 flex items-center gap-3">
         <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
           <ListChecks size={16} />
@@ -84,7 +103,7 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
           </button>
         </p>
       )}
-      {zadania === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {zadania === null && !blad && <Szkielet ile={2} />}
 
       {zadania !== null && lista.length === 0 && (
         <p className="text-xs text-muted">
@@ -96,7 +115,10 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
       {lista.length > 0 && (
         <>
           <p className="mb-1 text-[11px] text-muted">
-            {zrobione} z {lista.length} zrobione
+            <Podskok klucz={zrobione}>
+              {zrobione} z {lista.length}
+            </Podskok>{' '}
+            zrobione
           </p>
           <PasekPostepu wartosc={srednia} />
           <ul className="mt-3 space-y-1.5">
@@ -105,10 +127,26 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
               const koniec = ile >= z.times_per_period
               const cel = cele.find((c) => c.id === z.goal_id)
               return (
-                <li
+                <motion.li
                   key={z.id}
-                  className={`flex items-start gap-3 rounded-xl bg-shell px-3 py-2.5 ${koniec ? 'opacity-50' : ''}`}
+                  layout="position"
+                  initial={false}
+                  animate={{ opacity: koniec ? 0.5 : 1 }}
+                  transition={{ duration: 0.35, ease: EASE, layout: { duration: 0.45, ease: EASE } }}
+                  className="relative flex items-start gap-3 rounded-xl bg-shell px-3 py-2.5"
                 >
+                  {pigulka === z.id && (
+                    <motion.span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-2 left-3 z-10 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold"
+                      initial={{ x: 0, y: 0, opacity: 1 }}
+                      animate={{ x: 44, y: 22, opacity: 0 }}
+                      transition={{ duration: 0.45, ease: 'easeIn' }}
+                      onAnimationComplete={() => setPigulka(null)}
+                    >
+                      +{z.goal_increment}
+                    </motion.span>
+                  )}
                   {z.times_per_period === 1 && (
                     <button
                       type="button"
@@ -116,12 +154,12 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
                       aria-checked={koniec}
                       aria-label={z.title}
                       disabled={trwa}
-                      onClick={() => (koniec ? stan.cofnij(z) : stan.odhacz(z))}
+                      onClick={() => (koniec ? stan.cofnij(z) : odhacz(z))}
                       className={`mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border ${
                         koniec ? 'border-accent bg-accent' : 'border-white/25'
                       }`}
                     >
-                      {koniec && <Check size={13} />}
+                      {koniec && <Ptaszek />}
                     </button>
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
@@ -154,7 +192,7 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
                           <button
                             type="button"
                             disabled={trwa}
-                            onClick={() => stan.odhacz(z)}
+                            onClick={() => odhacz(z)}
                             aria-label={`Dodaj jedno: ${z.title}`}
                             className="cursor-pointer rounded-full bg-linear-to-r from-accent to-accent-2 px-2.5 py-1 text-[11px]"
                           >
@@ -164,7 +202,7 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
                       </div>
                     </div>
                   )}
-                </li>
+                </motion.li>
               )
             })}
           </ul>

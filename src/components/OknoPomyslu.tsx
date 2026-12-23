@@ -1,7 +1,9 @@
+import { motion } from 'framer-motion'
 import { Lightbulb, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type KeyboardEvent as KlawiszReact } from 'react'
 import { pobierzCele, type Cel } from '../lib/goals'
 import { dodajPomysl, kategorie, ZAPISANO_POMYSL } from '../lib/ideas'
+import { EASE } from './motion/ustawienia'
 
 const pole =
   'mt-1 w-full rounded-xl border border-white/10 bg-shell px-3 py-2 text-sm text-ink outline-none focus:border-accent'
@@ -56,12 +58,15 @@ export default function OknoPomyslu({ onZamknij, onZapisano }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
       <div className="absolute inset-0 bg-black/60" onClick={onZamknij} />
-      <form
+      <motion.form
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.2, ease: EASE }}
         role="dialog"
         aria-modal="true"
         aria-label="Nowy pomysł"
         onSubmit={zapisz}
-        className="relative w-full max-w-md space-y-3 rounded-2xl border border-white/10 bg-card p-5 text-xs text-muted shadow-[0_0_80px_-20px_rgb(139_92_246/0.6)]"
+        className="relative w-full max-w-md origin-top-right space-y-3 rounded-2xl border border-white/10 bg-card p-5 text-xs text-muted shadow-[0_0_80px_-20px_rgb(139_92_246/0.6)]"
       >
         <div className="flex items-center gap-2.5">
           <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
@@ -119,7 +124,7 @@ export default function OknoPomyslu({ onZamknij, onZapisano }: Props) {
             Zapisz
           </button>
         </div>
-      </form>
+      </motion.form>
     </div>
   )
 }

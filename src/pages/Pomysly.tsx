@@ -1,3 +1,4 @@
+import Szkielet from '../components/motion/Szkielet'
 import { Lightbulb, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { krotkaData, naTekst } from '../lib/date'
@@ -111,7 +112,7 @@ export default function Pomysly() {
           </button>
         </p>
       )}
-      {pomysly === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {pomysly === null && !blad && <Szkielet ile={3} />}
       {lista?.length === 0 && (
         <p className="text-xs text-muted">
           {filtr === 'wszystkie'

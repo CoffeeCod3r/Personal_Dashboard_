@@ -1,3 +1,4 @@
+import { useReducedMotion } from 'framer-motion'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { krotkaData, naTekst } from '../lib/date'
 import type { Dlug, Rata } from '../lib/debts'
@@ -9,6 +10,7 @@ const kwota = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2, useGrou
 type Props = { dlugi: Dlug[]; raty: Rata[]; dniWplat: Record<string, string> }
 
 export default function WykresDlugu({ dlugi, raty, dniWplat }: Props) {
+  const bezRuchu = useReducedMotion()
   const razem = dlugi.reduce((s, d) => s + Number(d.total), 0)
   const dzis = naTekst(new Date())
   const oplacone = raty
@@ -65,8 +67,8 @@ export default function WykresDlugu({ dlugi, raty, dniWplat }: Props) {
               labelFormatter={(t) => krotkaData(naTekst(new Date(Number(t))))}
               formatter={(v, nazwa) => [`${kwota.format(Number(v))} zł`, nazwa === 'plan' ? 'Plan' : 'Faktycznie']}
             />
-            <Line dataKey="plan" type="stepAfter" stroke="#8e88a8" strokeDasharray="4 4" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-            <Line dataKey="fakt" type="stepAfter" stroke="#a855f7" strokeWidth={2.5} dot={{ r: 2.5, fill: '#f4f2ff', strokeWidth: 0 }} isAnimationActive={false} />
+            <Line dataKey="plan" type="stepAfter" stroke="#8e88a8" strokeDasharray="4 4" strokeWidth={1.5} dot={false} isAnimationActive={!bezRuchu} animationDuration={800} />
+            <Line dataKey="fakt" type="stepAfter" stroke="#a855f7" strokeWidth={2.5} dot={{ r: 2.5, fill: '#f4f2ff', strokeWidth: 0 }} isAnimationActive={!bezRuchu} animationDuration={800} />
           </LineChart>
         </ResponsiveContainer>
       </div>

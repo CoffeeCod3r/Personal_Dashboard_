@@ -1,4 +1,7 @@
-import { CalendarDays, Check, Landmark, TrendingDown } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { CalendarDays, Check, Landmark, TrendingDown, Trophy } from 'lucide-react'
+import Szkielet from '../components/motion/Szkielet'
+import { EASE } from '../components/motion/ustawienia'
 import { useCallback, useEffect, useState } from 'react'
 import PasekPostepu from '../components/PasekPostepu'
 import Karta from '../components/pulpit/Karta'
@@ -6,6 +9,7 @@ import { Liczba } from '../components/Wartosc'
 import WykresDlugu from '../components/WykresDlugu'
 import { krotkaData, naTekst, opisDni } from '../lib/date'
 import { cofnijRate, oplacRate, pobierzDlugi, type Rata } from '../lib/debts'
+import { odblokuj } from '../lib/odblokuj'
 
 type Dane = Awaited<ReturnType<typeof pobierzDlugi>>
 
@@ -40,6 +44,9 @@ export default function Dlugi() {
         const wynik = await oplacRate(r, wierzyciel(r.debt_id))
         nowa = wynik.rata
         dni[r.id] = wynik.dzien
+        if (dane!.raty.every((x) => x.debt_id !== r.debt_id || x.id === r.id || x.paid)) {
+          odblokuj({ tytul: wierzyciel(r.debt_id), opis: 'Dług spłacony w całości.' })
+        }
       }
       setDane((d) => ({ ...d!, dniWplat: dni, raty: d!.raty.map((x) => (x.id === nowa.id ? nowa : x)) }))
     } catch (e) {
@@ -62,7 +69,7 @@ export default function Dlugi() {
           </button>
         </p>
       )}
-      {dane === null && !blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {dane === null && !blad && <Szkielet />}
       {dane && dane.dlugi.length === 0 && (
         <p className="text-xs text-muted">
           Tabele z długami są jeszcze puste. Dodaj wierzycieli i raty w Supabase (debts i
@@ -127,9 +134,30 @@ export default function Dlugi() {
                 const zaplacone = dane.raty
                   .filter((r) => r.debt_id === d.id && r.paid)
                   .reduce((s, r) => s + Number(r.amount), 0)
+                const raty = dane.raty.filter((r) => r.debt_id === d.id)
+                const splacony = raty.length > 0 && raty.every((r) => r.paid)
                 return (
                   <li key={d.id}>
-                    <p className="text-[13px]">{d.creditor}</p>
+                    <p className="flex items-center justify-between gap-2 text-[13px]">
+                      <span className="relative min-w-0 truncate">
+                        {d.creditor}
+                        {splacony && (
+                          <motion.span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-1/2 h-px origin-left bg-ink"
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.45, ease: EASE }}
+                          />
+                        )}
+                      </span>
+                      {splacony && (
+                        <span className="flex items-center gap-1 rounded-full bg-plus/15 px-2 py-0.5 text-[10px] text-plus">
+                          <Trophy size={11} />
+                          Spłacone
+                        </span>
+                      )}
+                    </p>
                     <p className="mb-1 text-[11px] text-muted">
                       spłacone <Liczba n={zaplacone} zl /> z <Liczba n={Number(d.total)} zl /> zł
                     </p>

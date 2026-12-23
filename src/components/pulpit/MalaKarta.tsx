@@ -1,6 +1,7 @@
+import { useReducedMotion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
-import { Liczba } from '../Wartosc'
+import CountUp from '../motion/CountUp'
 import Karta, { Zmiana } from './Karta'
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 export default function MalaKarta({ Ikona, tytul, kwota, punkty, procent, opis, czerwona }: Props) {
   const id = `linia-${tytul.replace(/\W/g, '')}`
   const dane = punkty.map((v) => ({ v }))
+  const bezRuchu = useReducedMotion()
   const kolor = czerwona ? '#f43f5e' : '#a855f7'
 
   return (
@@ -25,7 +27,7 @@ export default function MalaKarta({ Ikona, tytul, kwota, punkty, procent, opis, 
       ) : (
         <>
           <p className={`text-2xl font-semibold ${czerwona ? 'text-minus' : ''}`}>
-            <Liczba n={kwota} zl /> <span className="text-sm text-muted">zł</span>
+            <CountUp n={kwota} zl /> <span className="text-sm text-muted">zł</span>
           </p>
           {procent != null && (
             <div className="mt-1">
@@ -48,16 +50,18 @@ export default function MalaKarta({ Ikona, tytul, kwota, punkty, procent, opis, 
                     type="monotone"
                     stroke={`url(#${id})`}
                     strokeWidth={1.75}
-                    isAnimationActive={false}
+                    isAnimationActive={!bezRuchu}
+                    animationDuration={800}
                     dot={(p: { cx?: number; cy?: number; index?: number }) =>
                       p.index === dane.length - 1 ? (
                         <circle
                           key="kropka"
+                          className="zapal"
                           cx={p.cx}
                           cy={p.cy}
                           r={3.5}
                           fill="#f4f2ff"
-                          style={{ filter: `drop-shadow(0 0 4px ${kolor})` }}
+                          style={{ filter: `drop-shadow(0 0 4px ${kolor})`, animationDelay: '0.8s' }}
                         />
                       ) : (
                         <g key={p.index} />

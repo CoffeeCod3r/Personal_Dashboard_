@@ -1,7 +1,31 @@
+import { animate, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import DrawPath from '../motion/DrawPath'
+
 /** Półokrągły wskaźnik 0–1 rysowany w SVG. */
 export default function Polokrag({ wartosc, opis }: { wartosc: number; opis: string }) {
   const w = Math.min(1, Math.max(0, wartosc))
   const luk = 'M 10 60 A 50 50 0 0 1 110 60'
+  const bezRuchu = useReducedMotion()
+  const wskazowka = useRef<SVGLineElement>(null)
+  const kat = useRef(0)
+
+  // wskazówka dochodzi do wartości na sprężynie, z lekkim przestrzeleniem
+  useEffect(() => {
+    const ustaw = (v: number) => {
+      kat.current = v
+      wskazowka.current?.setAttribute('transform', `rotate(${v} 60 60)`)
+    }
+    if (bezRuchu) return ustaw(w * 180)
+    const a = animate(kat.current, w * 180, {
+      type: 'spring',
+      stiffness: 90,
+      damping: 14,
+      onUpdate: ustaw,
+    })
+    return () => a.stop()
+  }, [w, bezRuchu])
+
   return (
     <svg viewBox="0 0 120 66" role="img" aria-label={opis} className="w-full">
       <defs>
@@ -12,18 +36,10 @@ export default function Polokrag({ wartosc, opis }: { wartosc: number; opis: str
       </defs>
       <path d={luk} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="9" strokeLinecap="round" />
       {w > 0 && (
-        <path
-          d={luk}
-          fill="none"
-          stroke="url(#gradient-luku)"
-          strokeWidth="9"
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray={`${w * 100} 200`}
-        />
+        <DrawPath d={luk} do={w} fill="none" stroke="url(#gradient-luku)" strokeWidth="9" strokeLinecap="round" />
       )}
-      {/* wskazówka */}
       <line
+        ref={wskazowka}
         x1="60"
         y1="60"
         x2="27"
@@ -31,7 +47,6 @@ export default function Polokrag({ wartosc, opis }: { wartosc: number; opis: str
         stroke="#a855f7"
         strokeWidth="2.5"
         strokeLinecap="round"
-        transform={`rotate(${w * 180} 60 60)`}
       />
       <circle cx="60" cy="60" r="4" fill="#a855f7" />
     </svg>

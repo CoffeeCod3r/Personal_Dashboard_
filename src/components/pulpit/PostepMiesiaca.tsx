@@ -2,7 +2,7 @@ import { BarChart3 } from 'lucide-react'
 import { useState } from 'react'
 import { naTekst } from '../../lib/date'
 import { miesiac, suma, sumyDzienne, zmianaProcent, type Wpis } from '../../lib/pulpit'
-import { Liczba } from '../Wartosc'
+import CountUp from '../motion/CountUp'
 import Karta, { Zmiana } from './Karta'
 
 const KROPKI = 10
@@ -54,7 +54,7 @@ export default function PostepMiesiaca({
         <>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-4xl font-semibold">
-              <Liczba n={splacone} zl /> <span className="text-xl text-muted">zł</span>
+              <CountUp n={splacone} zl /> <span className="text-xl text-muted">zł</span>
             </p>
             <Zmiana procent={zmianaProcent(splacone, wczesniej)} />
           </div>
@@ -72,14 +72,16 @@ export default function PostepMiesiaca({
         {dni.map((n, i) => (
           <div key={i} title={`${i + 1}: ${n}`} className="flex flex-1 flex-col-reverse items-center gap-[3px]">
             {Array.from({ length: KROPKI }, (_, k) => (
-              <span
-                key={k}
-                className={`aspect-square w-full max-w-2 rounded-[2px] ${
-                  k < n
-                    ? 'bg-linear-to-t from-accent to-accent-2 shadow-[0_0_6px_rgb(168_85_247/0.7)]'
-                    : 'bg-white/5'
-                }`}
-              />
+              <span key={k} className="relative aspect-square w-full max-w-2 rounded-[2px] bg-white/5">
+                {k < n && (
+                  // kolumny zapalają się po kolei od lewej
+                  <span
+                    key={ktory}
+                    className="zapal absolute inset-0 rounded-[2px] bg-linear-to-t from-accent to-accent-2 shadow-[0_0_6px_rgb(168_85_247/0.7)]"
+                    style={{ animationDelay: `${i * 10}ms` }}
+                  />
+                )}
+              </span>
             ))}
           </div>
         ))}

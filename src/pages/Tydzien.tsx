@@ -1,3 +1,4 @@
+import Szkielet from '../components/motion/Szkielet'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import FormularzZadania from '../components/FormularzZadania'
@@ -50,7 +51,7 @@ export default function Tydzien() {
           {stan.blad || bladCelow}
         </p>
       )}
-      {stan.zadania === null && !stan.blad && <p className="text-xs text-muted">Ładowanie…</p>}
+      {stan.zadania === null && !stan.blad && <Szkielet ile={3} />}
       {stan.zadania?.length === 0 && (
         <p className="text-xs text-muted">Nie masz jeszcze żadnych zadań.</p>
       )}

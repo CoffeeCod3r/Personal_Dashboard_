@@ -1,4 +1,5 @@
 import type { Cel } from '../lib/goals'
+import CountUp from './motion/CountUp'
 
 const format = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2, useGrouping: 'always' })
 const formatZl = new Intl.NumberFormat('pl-PL', {
@@ -22,7 +23,7 @@ export default function Wartosc({ cel }: { cel: Cel }) {
   return (
     <p className="text-muted">
       <span className="text-2xl font-semibold text-ink">
-        <Liczba n={cel.current_value} zl={cel.unit === 'zł'} />
+        <CountUp n={Number(cel.current_value)} zl={cel.unit === 'zł'} />
       </span>{' '}
       <span className="text-xs">
         / {format.format(cel.target_value)} {cel.unit}

@@ -26,3 +26,65 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* ---------- animacje: tylko transform i opacity ---------- */
+
+@keyframes zapal {
+  from {
+    opacity: 0;
+  }
+}
+.zapal {
+  animation: zapal 0.3s ease-out both;
+}
+
+/* karta unosi się, a poświata pod nią się wzmacnia */
+.unosi {
+  position: relative;
+  transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.unosi::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 40px -16px rgb(139 92 246 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+@media (hover: hover) {
+  .unosi:hover {
+    translate: 0 -2px;
+  }
+  .unosi:hover::after {
+    opacity: 1;
+  }
+}
+
+button {
+  transition: scale 0.15s;
+}
+button:not(:disabled):active {
+  scale: 0.97;
+}
+
+/* złoto-fioletowa ramka celu osiągniętego w 100% */
+.zloty {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    linear-gradient(135deg, #f5c451, #a855f7, #f5c451) border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zapal {
+    animation-delay: 0s !important;
+  }
+  .unosi:hover {
+    translate: none;
+  }
+  button:not(:disabled):active {
+    scale: none;
+  }
+}
