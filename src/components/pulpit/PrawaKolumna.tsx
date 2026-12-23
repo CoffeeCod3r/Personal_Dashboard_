@@ -34,6 +34,16 @@ export function TwojeCele({ cele }: { cele: Cel[] }) {
           <div className="mx-auto w-full max-w-56">
             <Polokrag wartosc={srednia} opis={`Średni postęp celów ${Math.round(srednia * 100)}%`} />
           </div>
+          <ul className="mt-3 space-y-1">
+            {cele.map((c) => (
+              <li key={c.id}>
+                <Link to={`/cele/${c.nr}`} className="flex items-center justify-between gap-3 rounded-xl bg-shell px-3 py-2 text-[11px] hover:text-accent-2">
+                  <span className="min-w-0 truncate">{c.title}</span>
+                  <span className="text-muted">{Math.round(postep(c) * 100)}%</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
           <div className="mt-3 flex items-center justify-between text-[11px]">
             <span className="text-muted">
               {ukonczone === 0 ? 'Żaden cel jeszcze nieukończony' : `Ukończone cele: ${ukonczone}`}

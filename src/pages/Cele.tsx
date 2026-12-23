@@ -1,6 +1,7 @@
-import { CalendarDays, Target } from 'lucide-react'
+import { CalendarDays, Eye, Target } from 'lucide-react'
 import Szkielet from '../components/motion/Szkielet'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Link } from 'react-router-dom'
 import PanelCelu from '../components/PanelCelu'
 import PasekPostepu from '../components/PasekPostepu'
 import TaskBoard from '../components/TaskBoard'
@@ -39,6 +40,37 @@ export default function Cele() {
   const stan = useZadania(podmien)
 
   const zamknij = useCallback(() => setWybrany(null), [])
+  // przytrzymanie karty otwiera szybki podgląd zamiast strony celu
+  const zegar = useRef<number>(undefined)
+  const przytrzymane = useRef(false)
+  const puszczone = () => window.clearTimeout(zegar.current)
+  const przytrzymanie = (id: string) => ({
+    onPointerDown: () => {
+      przytrzymane.current = false
+      zegar.current = window.setTimeout(() => {
+        przytrzymane.current = true
+        setWybrany(id)
+      }, 500)
+    },
+    onPointerUp: puszczone,
+    onPointerLeave: puszczone,
+    onPointerCancel: puszczone,
+    onClick: (e: MouseEvent) => przytrzymane.current && e.preventDefault(),
+    onContextMenu: (e: MouseEvent) => przytrzymane.current && e.preventDefault(),
+    draggable: false,
+  })
+  const podglad = (c: Cel, miejsce: string) => (
+    <button
+      type="button"
+      onClick={() => setWybrany(c.id)}
+      aria-label={`Szybki podgląd: ${c.title}`}
+      title="Szybki podgląd"
+      className={`absolute ${miejsce} cursor-pointer rounded-full bg-shell p-2 text-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-coarse:opacity-100`}
+    >
+      <Eye size={13} />
+    </button>
+  )
+
   const cel = wszystkie(cele ?? []).find((c) => c.id === wybrany)
   const zadaniaCelu = (id: string) =>
     (stan.zadania ?? [])
@@ -80,7 +112,8 @@ export default function Cele() {
               postep(c) >= 1 ? 'zloty' : 'border-line hover:border-accent/40'
             }`}
           >
-          <button type="button" onClick={() => setWybrany(c.id)} className="flex cursor-pointer flex-col gap-3 p-5 text-left">
+          <div className="group relative flex flex-col">
+          <Link to={`/cele/${c.nr}`} {...przytrzymanie(c.id)} className="flex flex-col gap-3 p-5 select-none [-webkit-touch-callout:none]">
             <span className="flex items-start gap-3">
               <span className="rounded-lg bg-accent/20 p-1.5 text-accent-2">
                 <Target size={16} />
@@ -107,13 +140,15 @@ export default function Cele() {
                 <span className="whitespace-nowrap">{z.postep}</span>
               </span>
             ))}
-          </button>
+          </Link>
+          {podglad(c, 'right-3 bottom-3')}
+          </div>
           {c.podcele?.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setWybrany(p.id)}
-              className="mx-3 mb-3 flex cursor-pointer flex-col gap-1.5 rounded-xl bg-shell p-3 text-left"
+            <div key={p.id} className="group relative mx-3 mb-3">
+            <Link
+              to={`/cele/${p.nr}`}
+              {...przytrzymanie(p.id)}
+              className="flex flex-col gap-1.5 rounded-xl bg-shell p-3 select-none [-webkit-touch-callout:none]"
             >
               <span className="text-xs font-medium">{p.title}</span>
               <span className="text-[11px] text-muted">
@@ -121,7 +156,9 @@ export default function Cele() {
               </span>
               <PasekPostepu wartosc={postep(p)} />
               {nastepne[p.id] && <span className="text-[11px] text-muted">Następne: {nastepne[p.id]}</span>}
-            </button>
+            </Link>
+            {podglad(p, 'top-2 right-2 bg-card')}
+            </div>
           ))}
           </div>
         ))}

@@ -11,15 +11,16 @@ const pole =
 type Props = {
   zadanie?: Zadanie
   cele: Cel[]
+  domyslnyCel?: string
   blad: string
   trwa: boolean
   onZapisz: (dane: NoweZadanie) => Promise<boolean>
   onZamknij: () => void
 }
 
-export default function FormularzZadania({ zadanie, cele, blad, trwa, onZapisz, onZamknij }: Props) {
+export default function FormularzZadania({ zadanie, cele, domyslnyCel, blad, trwa, onZapisz, onZamknij }: Props) {
   const [tytul, setTytul] = useState(zadanie?.title ?? '')
-  const [cel, setCel] = useState(zadanie?.goal_id ?? '')
+  const [cel, setCel] = useState(zadanie?.goal_id ?? domyslnyCel ?? '')
   const [czest, setCzest] = useState<Czestotliwosc>(zadanie?.frequency ?? 'daily')
   const [ile, setIle] = useState(String(zadanie?.times_per_period ?? 1))
   const [od, setOd] = useState(zadanie?.active_from ?? naTekst(new Date()))

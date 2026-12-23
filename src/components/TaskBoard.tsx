@@ -26,7 +26,9 @@ const zakladki: { id: Zakladka; nazwa: string; pusto: string }[] = [
   { id: 'miesiac', nazwa: 'Ten miesiąc', pusto: 'W tym miesiącu nie ma zadań.' },
 ]
 
-export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[] }) {
+type Props = { stan: StanZadan; cele: Cel[]; domyslnyCel?: string }
+
+export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
   const [zakladka, setZakladka] = useState<Zakladka>('dzis')
   const [formularz, setFormularz] = useState(false)
   const zamknij = useCallback(() => setFormularz(false), [])
@@ -212,6 +214,7 @@ export default function TaskBoard({ stan, cele }: { stan: StanZadan; cele: Cel[]
       {formularz && (
         <FormularzZadania
           cele={cele}
+          domyslnyCel={domyslnyCel}
           blad={blad}
           trwa={trwa}
           onZapisz={stan.dodaj}

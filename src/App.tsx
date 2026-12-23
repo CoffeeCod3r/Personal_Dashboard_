@@ -6,6 +6,7 @@ import Splash from './components/motion/Splash'
 import { SplashContext } from './components/motion/ustawienia'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
+import CelStrona from './pages/Cel'
 import Cele from './pages/Cele'
 import Dlugi from './pages/Dlugi'
 import Finanse from './pages/Finanse'
@@ -78,6 +79,7 @@ function Trasy({ email }: { email: string }) {
             element={gotowe[s.sciezka]}
           />
         ))}
+        <Route path="/cele/:nr" element={<CelStrona />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

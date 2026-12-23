@@ -12,3 +12,5 @@ PLAN_BUDOWY.md
 supabase/schema.sql
 supabase/trening.sql
 supabase/cele_sila.sql
+supabase/matura.sql
+supabase/*.sql
