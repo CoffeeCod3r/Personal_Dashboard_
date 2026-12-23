@@ -5,7 +5,9 @@ import { miesiac } from '../../lib/pulpit'
 import Karta from './Karta'
 import Polokrag from './Polokrag'
 
-export default function Treningi({ daty, className }: { daty: string[]; className?: string }) {
+type Props = { daty: string[]; naTydzien: number; className?: string }
+
+export default function Treningi({ daty, naTydzien, className }: Props) {
   const pierwszy = miesiac(0)
   const prefiks = naTekst(pierwszy).slice(0, 7)
   const ileDni = new Date(pierwszy.getFullYear(), pierwszy.getMonth() + 1, 0).getDate()
@@ -42,9 +44,14 @@ export default function Treningi({ daty, className }: { daty: string[]; classNam
         </div>
         <div className="flex flex-col items-center justify-center rounded-xl border border-line px-4 py-2 sm:w-32">
           <div className="w-24">
-            <Polokrag wartosc={wTygodniu / 2} opis={`${wTygodniu} z 2 treningów w tym tygodniu`} />
+            <Polokrag
+              wartosc={wTygodniu / naTydzien}
+              opis={`${wTygodniu} z ${naTydzien} treningów w tym tygodniu`}
+            />
           </div>
-          <p className="mt-1 text-sm font-medium">{wTygodniu} z 2</p>
+          <p className="mt-1 text-sm font-medium">
+            {wTygodniu} z {naTydzien}
+          </p>
           <p className="text-[11px] text-muted">w tym tygodniu</p>
         </div>
       </div>

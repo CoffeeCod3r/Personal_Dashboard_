@@ -22,6 +22,7 @@ export type Notatka = {
 
 export type DanePulpitu = {
   notatki: Notatka[]
+  naTydzien: number
   wpisy: Wpis[] // od początku miesiąca sprzed dwóch
   ostatnie: Wpis[]
   kamienie: Kamien[] // niezrobione, od najbliższego
@@ -48,7 +49,7 @@ export function miesiac(ile: number) {
 export async function pobierzPulpit(): Promise<DanePulpitu> {
   // trzy miesiące: poprzedni też potrzebuje porównania z wcześniejszym
   const od = naTekst(miesiac(-2))
-  const [wpisy, ostatnie, kamienie, treningi, randki, notatki] = await Promise.all([
+  const [wpisy, ostatnie, kamienie, treningi, randki, notatki, plan] = await Promise.all([
     supabase.from('money_entries').select(POLA_WPISU).gte('date', od),
     supabase.from('money_entries').select(POLA_WPISU).order('date', { ascending: false }).limit(5),
     supabase
@@ -64,10 +65,12 @@ export async function pobierzPulpit(): Promise<DanePulpitu> {
       .select('id, agent, content, link, created_at')
       .order('created_at', { ascending: false })
       .limit(5),
+    supabase.from('workout_plans').select('days_per_week').eq('active', true).limit(1),
   ])
   return {
     wpisy: sprawdz(wpisy),
     notatki: sprawdz(notatki),
+    naTydzien: (plan.data?.[0]?.days_per_week as number | undefined) ?? 2,
     ostatnie: sprawdz(ostatnie),
     kamienie: sprawdz(kamienie),
     treningi: sprawdz(treningi).map((t) => t.date),

@@ -136,7 +136,7 @@ export default function Pulpit() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Treningi daty={dane.treningi} className="md:col-span-2" />
+          <Treningi daty={dane.treningi} naTydzien={dane.naTydzien} className="md:col-span-2" />
           <KartaCele />
         </div>
       </div>

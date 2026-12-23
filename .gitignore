@@ -10,3 +10,4 @@ dist
 # prywatne dane (długi, plany) – repozytorium będzie publiczne
 PLAN_BUDOWY.md
 supabase/schema.sql
+supabase/trening.sql

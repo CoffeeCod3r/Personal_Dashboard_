@@ -1,0 +1,152 @@
+import { useState, type FormEvent } from 'react'
+import { krotkaData, naTekst } from '../../lib/date'
+import {
+  jednostka,
+  norma,
+  opisWyniku,
+  podpowiedz,
+  zakres,
+  zapiszWynik,
+  type Cwiczenie,
+  type Pozycja,
+  type Wynik,
+} from '../../lib/training'
+import Ptaszek from '../motion/Ptaszek'
+
+export const pole =
+  'mt-1 w-full rounded-xl border border-white/10 bg-card px-3 py-2 text-sm text-ink outline-none focus:border-accent'
+
+type Props = {
+  cwiczenie: Cwiczenie
+  pozycja: Pozycja
+  wyniki: Wynik[] // tylko tego ćwiczenia, najnowsze najpierw
+  onZapisano: (wynik: Wynik) => void
+}
+
+const naLiczbe = (t: string) => (t.trim() === '' ? null : Number(t.replace(',', '.')))
+const tekst = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
+
+export default function KartaCwiczenia({ cwiczenie, pozycja, wyniki, onZapisano }: Props) {
+  const dzis = naTekst(new Date())
+  const dzisiejszy = wyniki.find((w) => w.date === dzis)
+  const ostatni = wyniki.find((w) => w.date < dzis)
+  const ciezar = cwiczenie.kind === 'weight'
+
+  const [a, setA] = useState(tekst(ciezar ? dzisiejszy?.weight_kg : dzisiejszy?.sets_done))
+  const [b, setB] = useState(tekst(ciezar ? dzisiejszy?.weakest_set_reps : dzisiejszy?.total))
+  const [blad, setBlad] = useState('')
+  const [trwa, setTrwa] = useState(false)
+
+  async function zapisz(e: FormEvent) {
+    e.preventDefault()
+    const x = naLiczbe(a)
+    const y = naLiczbe(b)
+    const calkowita = (n: number) => Number.isInteger(n) && n >= 0 && n <= 10000
+    const dobre = ciezar
+      ? x !== null && x >= 0 && x <= 500 && (y === null || calkowita(y))
+      : x !== null && y !== null && calkowita(x) && calkowita(y)
+    if (!dobre) {
+      setBlad(ciezar ? 'Wpisz ciężar, np. 17,5, i całkowitą liczbę powtórzeń.' : 'Wpisz dwie liczby całkowite.')
+      return
+    }
+    setBlad('')
+    setTrwa(true)
+    try {
+      onZapisano(
+        await zapiszWynik(
+          {
+            exercise_id: cwiczenie.id,
+            plan_day_id: pozycja.plan_day_id,
+            date: dzis,
+            weight_kg: ciezar ? x : null,
+            weakest_set_reps: ciezar ? y : null,
+            sets_done: ciezar ? null : x,
+            total: ciezar ? null : y,
+          },
+          dzisiejszy,
+        ),
+      )
+    } catch (err) {
+      setBlad((err as Error).message)
+    }
+    setTrwa(false)
+  }
+
+  const oceniany = dzisiejszy ?? ostatni
+  const zaliczona = !ciezar && oceniany ? (oceniany.total ?? 0) >= norma(pozycja) : null
+
+  return (
+    <li className="rounded-2xl bg-shell p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{cwiczenie.name}</p>
+          <p className="text-[13px] text-accent-2">
+            {zakres(pozycja, cwiczenie.kind)}
+            {pozycja.rest && <span className="text-muted"> · przerwa {pozycja.rest}</span>}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {pozycja.optional && (
+            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-muted">opcjonalne</span>
+          )}
+          {dzisiejszy && (
+            <span role="img" aria-label="Zapisane dziś" className="rounded-full bg-plus/15 p-1 text-plus">
+              <Ptaszek />
+            </span>
+          )}
+        </div>
+      </div>
+      <p className="mt-1 text-[11px] text-muted">
+        {[cwiczenie.muscles, cwiczenie.equipment].filter(Boolean).join(' · ')}
+      </p>
+      {cwiczenie.tips && (
+        <details className="mt-2 text-[11px] text-muted">
+          <summary className="cursor-pointer text-ink">Technika i wskazówki</summary>
+          <p className="mt-1 whitespace-pre-wrap">{cwiczenie.tips}</p>
+        </details>
+      )}
+
+      <form onSubmit={zapisz} className="mt-3 flex flex-wrap items-end gap-2 text-[11px] text-muted">
+        <label className="min-w-0 flex-1">
+          {ciezar ? 'Ciężar kg' : 'Serie'}
+          <input inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} className={pole} />
+        </label>
+        <label className="min-w-0 flex-1">
+          {ciezar ? 'Najsłabsza seria (powt.)' : cwiczenie.kind === 'time' ? 'Sekundy razem' : 'Powtórzenia razem'}
+          <input inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} className={pole} />
+        </label>
+        <button
+          type="submit"
+          disabled={trwa}
+          className="h-9.5 cursor-pointer rounded-full bg-linear-to-r from-accent to-accent-2 px-4 text-xs font-medium text-white disabled:opacity-50"
+        >
+          {dzisiejszy ? 'Popraw' : 'Zapisz'}
+        </button>
+      </form>
+      {blad && (
+        <p role="alert" className="mt-2 text-[11px] text-minus">
+          {blad}
+        </p>
+      )}
+
+      {!ciezar && (
+        <p className="mt-2 text-[11px] text-muted">
+          Norma: {pozycja.sets} ser. / {norma(pozycja)} {jednostka(cwiczenie.kind)} razem
+          {zaliczona !== null && (
+            <span className={zaliczona ? 'text-plus' : ''}>
+              {' '}
+              · {zaliczona ? 'norma zaliczona' : 'niezaliczona'}
+              {!dzisiejszy && ' (ostatnio)'}
+            </span>
+          )}
+        </p>
+      )}
+      {ostatni && (
+        <p className="mt-2 text-[11px] text-muted">
+          Ostatnio ({krotkaData(ostatni.date)}): {opisWyniku(ostatni, cwiczenie.kind)}
+        </p>
+      )}
+      <p className="mt-1 text-[11px]">{podpowiedz(cwiczenie.kind, pozycja, ostatni)}</p>
+    </li>
+  )
+}

@@ -1,4 +1,7 @@
+import { motion } from 'framer-motion'
 import Szkielet from '../components/motion/Szkielet'
+import { EASE } from '../components/motion/ustawienia'
+import ZakladkaTrening from '../components/trening/ZakladkaTrening'
 import { Dumbbell, History, PersonStanding, Scale, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -18,6 +21,8 @@ import {
 } from '../lib/health'
 
 const CEL_KG = 74
+const zakladki = ['Trening', 'Postęp', 'Sylwetka', 'Waga'] as const
+type Zakladka = (typeof zakladki)[number]
 const pole =
   'mt-1 w-full rounded-xl border border-white/10 bg-shell px-3 py-2 text-sm text-ink outline-none focus:border-accent'
 const liczba = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
@@ -27,7 +32,8 @@ const przyciski: { id: Rodzaj; Ikona: typeof Dumbbell }[] = [
 ]
 
 export default function Zdrowie() {
-  const [dane, setDane] = useState<{ treningi: Trening[]; wagi: Waga[] } | null>(null)
+  const [dane, setDane] = useState<{ treningi: Trening[]; wagi: Waga[]; naTydzien: number } | null>(null)
+  const [zakladka, setZakladka] = useState<Zakladka>('Trening')
   const [data, setData] = useState(naTekst(new Date()))
   const [kg, setKg] = useState('')
   const [blad, setBlad] = useState('')
@@ -85,6 +91,30 @@ export default function Zdrowie() {
     <>
       <h1 className="mb-4 text-2xl font-semibold">Zdrowie</h1>
 
+      <div role="tablist" className="mb-4 flex gap-1.5 overflow-x-auto">
+        {zakladki.map((z) => (
+          <button
+            key={z}
+            type="button"
+            role="tab"
+            aria-selected={zakladka === z}
+            onClick={() => setZakladka(z)}
+            className={`relative shrink-0 cursor-pointer rounded-full bg-card px-4 py-2 text-xs ${
+              zakladka === z ? 'text-white' : 'text-muted'
+            }`}
+          >
+            {zakladka === z && (
+              <motion.span
+                layoutId="zakladka-zdrowie"
+                className="absolute inset-0 rounded-full bg-linear-to-r from-accent to-accent-2"
+                transition={{ duration: 0.3, ease: EASE }}
+              />
+            )}
+            <span className="relative">{z}</span>
+          </button>
+        ))}
+      </div>
+
       {blad && (
         <p role="alert" className="mb-3 text-xs text-minus">
           {blad}{' '}
@@ -100,9 +130,17 @@ export default function Zdrowie() {
       )}
       {!dane && !blad && <Szkielet ile={3} />}
 
-      {dane && (
+      {(zakladka === 'Postęp' || zakladka === 'Sylwetka') && (
+        <p className="text-xs text-muted">
+          {zakladka === 'Postęp' ? 'Wykresy siły i rekordy pojawią się w etapie 6C.' : 'Zdjęcia sylwetki pojawią się w etapie 6D.'}
+        </p>
+      )}
+
+      {dane && zakladka === 'Trening' && (
         <div className="grid items-start gap-4 lg:grid-cols-3">
           <div className="min-w-0 space-y-4 lg:col-span-2">
+            <ZakladkaTrening onZmiana={pobierz} />
+            <p className="text-[11px] text-muted">Trening spoza planu:</p>
             <div className="grid grid-cols-2 gap-4">
               {przyciski.map(({ id, Ikona }) => (
                 <button
@@ -110,14 +148,59 @@ export default function Zdrowie() {
                   type="button"
                   disabled={trwa}
                   onClick={() => zapisz(() => dodajTrening(id), `Dodano trening: ${nazwyTreningow[id]}.`)}
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-linear-to-br from-accent to-accent-2 py-8 text-sm font-semibold shadow-[0_10px_40px_-15px_rgb(139_92_246/0.8)] disabled:opacity-50"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-linear-to-br from-accent to-accent-2 py-4 text-sm font-semibold shadow-[0_10px_40px_-15px_rgb(139_92_246/0.8)] disabled:opacity-50"
                 >
-                  <Ikona size={32} />
+                  <Ikona size={22} />
                   {nazwyTreningow[id]}
                 </button>
               ))}
             </div>
+          </div>
 
+          <div className="min-w-0 space-y-4">
+            <Karta Ikona={Dumbbell} tytul="Ten tydzień">
+              <div className="mx-auto w-full max-w-44">
+                <Polokrag wartosc={wTygodniu / dane.naTydzien} opis={`${wTygodniu} z ${dane.naTydzien} treningów`} />
+              </div>
+              <p className="mt-1 text-center text-2xl font-semibold">
+                {wTygodniu} z {dane.naTydzien}
+              </p>
+              <p className="text-center text-[11px] text-muted">treningów w tym tygodniu</p>
+            </Karta>
+
+            <Karta Ikona={History} tytul="Ostatnie treningi">
+              {dane.treningi.length === 0 && (
+                <p className="text-xs text-muted">Pierwszy trening dodasz jednym kliknięciem.</p>
+              )}
+              <ul className="divide-y divide-white/5">
+                {dane.treningi.slice(0, 6).map((t) => (
+                  <li key={t.id} className="flex items-center gap-3 py-2">
+                    <div className="flex-1">
+                      <p className="text-[13px]">{nazwyTreningow[t.kind]}</p>
+                      <p className="text-[11px] text-muted">{krotkaData(t.date)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={trwa}
+                      onClick={() =>
+                        window.confirm('Usunąć ten trening?') &&
+                        zapisz(() => usunTrening(t.id), 'Usunięto trening.')
+                      }
+                      aria-label={`Usuń trening: ${nazwyTreningow[t.kind]} ${krotkaData(t.date)}`}
+                      className="cursor-pointer p-1 text-muted hover:text-ink"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Karta>
+          </div>
+        </div>
+      )}
+
+      {dane && zakladka === 'Waga' && (
+        <div>
             <Karta Ikona={Scale} tytul="Waga" wyrozniona>
               <form onSubmit={wyslijWage} className="mb-4 flex flex-wrap items-end gap-2 text-xs text-muted">
                 <label className="min-w-0 flex-1">
@@ -199,45 +282,6 @@ export default function Zdrowie() {
                 </p>
               )}
             </Karta>
-          </div>
-
-          <div className="min-w-0 space-y-4">
-            <Karta Ikona={Dumbbell} tytul="Ten tydzień">
-              <div className="mx-auto w-full max-w-44">
-                <Polokrag wartosc={wTygodniu / 2} opis={`${wTygodniu} z 2 treningów`} />
-              </div>
-              <p className="mt-1 text-center text-2xl font-semibold">{wTygodniu} z 2</p>
-              <p className="text-center text-[11px] text-muted">treningów w tym tygodniu</p>
-            </Karta>
-
-            <Karta Ikona={History} tytul="Ostatnie treningi">
-              {dane.treningi.length === 0 && (
-                <p className="text-xs text-muted">Pierwszy trening dodasz jednym kliknięciem.</p>
-              )}
-              <ul className="divide-y divide-white/5">
-                {dane.treningi.slice(0, 6).map((t) => (
-                  <li key={t.id} className="flex items-center gap-3 py-2">
-                    <div className="flex-1">
-                      <p className="text-[13px]">{nazwyTreningow[t.kind]}</p>
-                      <p className="text-[11px] text-muted">{krotkaData(t.date)}</p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={trwa}
-                      onClick={() =>
-                        window.confirm('Usunąć ten trening?') &&
-                        zapisz(() => usunTrening(t.id), 'Usunięto trening.')
-                      }
-                      aria-label={`Usuń trening: ${nazwyTreningow[t.kind]} ${krotkaData(t.date)}`}
-                      className="cursor-pointer p-1 text-muted hover:text-ink"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Karta>
-          </div>
         </div>
       )}
     </>

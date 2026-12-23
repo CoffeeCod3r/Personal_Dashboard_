@@ -20,11 +20,14 @@ function sprawdz<T>(wynik: { data: T; error: unknown }, komunikat: string): NonN
 }
 
 export async function pobierzZdrowie() {
-  const [treningi, wagi] = await Promise.all([
+  const [treningi, wagi, plan] = await Promise.all([
     supabase.from('workouts').select('id, date, kind').order('date', { ascending: false }).limit(20),
     supabase.from('body_weight').select('id, date, kg').order('date'),
+    supabase.from('workout_plans').select('days_per_week').eq('active', true).limit(1),
   ])
   return {
+    // bez planu (albo przy błędzie) zostaje dawne 2 razy w tygodniu
+    naTydzien: (plan.data?.[0]?.days_per_week as number | undefined) ?? 2,
     treningi: sprawdz(treningi, 'Nie udało się pobrać treningów.') as Trening[],
     wagi: sprawdz(wagi, 'Nie udało się pobrać wagi.') as Waga[],
   }
