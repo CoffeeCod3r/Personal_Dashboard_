@@ -1,9 +1,10 @@
-import { Ellipsis, LogOut, Settings, Target } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Ellipsis, LogOut, Plus, Settings, Target } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { dataPoPolsku, numerTygodnia } from '../lib/date'
 import { supabase } from '../lib/supabase'
 import { strony } from '../nav'
+import OknoPomyslu from './OknoPomyslu'
 
 // Na telefonie: 4 pierwsze strony w dolnym menu, reszta pod „Więcej”.
 const glowne = strony.slice(0, 4)
@@ -14,6 +15,10 @@ const dolnaPozycja = 'flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px]
 export default function Layout({ email }: { email: string }) {
   const [menuKonta, setMenuKonta] = useState(false)
   const [wiecej, setWiecej] = useState(false)
+  const [pomysl, setPomysl] = useState(false)
+  const [zapisano, setZapisano] = useState(false)
+  const zamknijPomysl = useCallback(() => setPomysl(false), [])
+  const potwierdz = useCallback(() => setZapisano(true), [])
   const { pathname } = useLocation()
   const dzis = new Date()
   const wWiecej = reszta.some((s) => s.sciezka === pathname)
@@ -22,6 +27,12 @@ export default function Layout({ email }: { email: string }) {
     setMenuKonta(false)
     setWiecej(false)
   }, [pathname])
+
+  useEffect(() => {
+    if (!zapisano) return
+    const t = setTimeout(() => setZapisano(false), 2500)
+    return () => clearTimeout(t)
+  }, [zapisano])
 
   return (
     <div className="min-h-screen md:p-6">
@@ -61,6 +72,14 @@ export default function Layout({ email }: { email: string }) {
               <Target size={14} />
               Postęp celów
             </Link>
+            <button
+              type="button"
+              onClick={() => setPomysl(true)}
+              className="hidden cursor-pointer items-center gap-1 rounded-full bg-linear-to-r from-accent to-accent-2 px-3 py-2 text-xs font-medium whitespace-nowrap md:flex"
+            >
+              <Plus size={14} />
+              Pomysł
+            </button>
             <button
               type="button"
               disabled
@@ -110,6 +129,26 @@ export default function Layout({ email }: { email: string }) {
           </main>
         </div>
       </div>
+
+      {/* Telefon: pływający przycisk nad dolnym menu */}
+      <button
+        type="button"
+        onClick={() => setPomysl(true)}
+        aria-label="Nowy pomysł"
+        className="fixed right-4 bottom-20 z-20 flex size-13 cursor-pointer items-center justify-center rounded-full bg-linear-to-br from-accent to-accent-2 shadow-[0_8px_30px_-5px_rgb(139_92_246/0.8)] md:hidden"
+      >
+        <Plus size={24} />
+      </button>
+
+      {pomysl && <OknoPomyslu onZamknij={zamknijPomysl} onZapisano={potwierdz} />}
+      {zapisano && (
+        <p
+          role="status"
+          className="fixed inset-x-0 top-4 z-50 mx-auto w-fit rounded-full border border-plus/30 bg-card px-4 py-2 text-xs text-plus"
+        >
+          Pomysł zapisany
+        </p>
+      )}
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-card md:hidden">
         {glowne.map(({ sciezka, nazwa, Ikona }) => (

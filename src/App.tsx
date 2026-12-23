@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
 import Cele from './pages/Cele'
+import Pomysly from './pages/Pomysly'
 import Pulpit from './pages/Pulpit'
 import Tydzien from './pages/Tydzien'
 import Login from './pages/Login'
@@ -27,6 +28,8 @@ export default function App() {
                 <Pulpit />
               ) : s.sciezka === '/cele' ? (
                 <Cele />
+              ) : s.sciezka === '/pomysly' ? (
+                <Pomysly />
               ) : s.sciezka === '/tydzien' ? (
                 <Tydzien />
               ) : (
