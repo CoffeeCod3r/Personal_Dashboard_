@@ -16,6 +16,7 @@ import Pomysly from './pages/Pomysly'
 import Pulpit from './pages/Pulpit'
 import Tydzien from './pages/Tydzien'
 import Ustawienia from './pages/Ustawienia'
+import Dziennik from './pages/Dziennik'
 import Zdrowie from './pages/Zdrowie'
 
 const gotowe: Record<string, ReactNode> = {
@@ -27,6 +28,7 @@ const gotowe: Record<string, ReactNode> = {
   '/tydzien': <Tydzien />,
   '/zdrowie': <Zdrowie />,
   '/natalia': <Natalia />,
+  '/dziennik': <Dziennik />,
 }
 
 /** Ekran startowy raz na sesję: 0,9 s z logo, potem 0,3 s przelotu. */

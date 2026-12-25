@@ -1,3 +1,9 @@
 # Token agenta nie jest JWT, więc funkcja sama sprawdza, kto ją wywołuje.
 [functions.agent-note]
 verify_jwt = false
+
+[functions.agent-journal]
+verify_jwt = false
+
+[functions.agent-draft]
+verify_jwt = false

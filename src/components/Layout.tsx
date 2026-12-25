@@ -3,6 +3,7 @@ import { Ellipsis, LogOut, Plus, Settings, Target } from 'lucide-react'
 import { useCallback, useContext, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { dataPoPolsku, numerTygodnia } from '../lib/date'
+import { ileSzkicowCzeka, SZKICE } from '../lib/journal'
 import { supabase } from '../lib/supabase'
 import { strony } from '../nav'
 import Logo from './motion/Logo'
@@ -18,6 +19,9 @@ const reszta = strony.slice(4)
 
 const dolnaPozycja = 'flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px]'
 
+/** Kropka: szkice postów czekają na decyzję. */
+const Kropka = () => <span aria-label="Szkice czekają" className="absolute -top-0.5 -right-1 size-2 rounded-full bg-minus" />
+
 export default function Layout({ email }: { email: string }) {
   const [menuKonta, setMenuKonta] = useState(false)
   const [wiecej, setWiecej] = useState(false)
@@ -29,6 +33,14 @@ export default function Layout({ email }: { email: string }) {
   const dzis = new Date()
   const wWiecej = reszta.some((s) => s.sciezka === pathname)
   const { logoWSplashu } = useContext(SplashContext)
+  const [szkice, setSzkice] = useState(0)
+
+  useEffect(() => {
+    const licz = () => ileSzkicowCzeka().then(setSzkice).catch(console.error)
+    licz()
+    window.addEventListener(SZKICE, licz)
+    return () => window.removeEventListener(SZKICE, licz)
+  }, [pathname])
 
   useEffect(() => {
     setMenuKonta(false)
@@ -73,7 +85,10 @@ export default function Layout({ email }: { email: string }) {
                       />
                     )}
                     <span className="relative flex items-center gap-1.5">
-                      <Ikona size={14} />
+                      <span className="relative">
+                        <Ikona size={14} />
+                        {sciezka === '/dziennik' && szkice > 0 && <Kropka />}
+                      </span>
                       {nazwa}
                     </span>
                   </>
@@ -207,7 +222,10 @@ export default function Layout({ email }: { email: string }) {
           aria-expanded={wiecej}
           className={`${dolnaPozycja} cursor-pointer ${wiecej || wWiecej ? 'text-accent-2' : 'text-muted'}`}
         >
-          <Ellipsis size={20} />
+          <span className="relative">
+            <Ellipsis size={20} />
+            {szkice > 0 && <Kropka />}
+          </span>
           Więcej
         </button>
 
@@ -224,7 +242,10 @@ export default function Layout({ email }: { email: string }) {
                   }`
                 }
               >
-                <Ikona size={16} />
+                <span className="relative">
+                  <Ikona size={16} />
+                  {sciezka === '/dziennik' && szkice > 0 && <Kropka />}
+                </span>
                 {nazwa}
               </NavLink>
             ))}

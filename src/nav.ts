@@ -5,6 +5,7 @@ import {
   House,
   Landmark,
   Lightbulb,
+  NotebookPen,
   Target,
   Wallet,
 } from 'lucide-react'
@@ -18,4 +19,5 @@ export const strony = [
   { sciezka: '/tydzien', nazwa: 'Tydzień', Ikona: CalendarDays },
   { sciezka: '/zdrowie', nazwa: 'Zdrowie', Ikona: HeartPulse },
   { sciezka: '/natalia', nazwa: 'Natalia', Ikona: Heart },
+  { sciezka: '/dziennik', nazwa: 'Dziennik', Ikona: NotebookPen },
 ]
