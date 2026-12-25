@@ -1,6 +1,7 @@
 import { odhaczKamien, pobierzKamienie } from './goals'
 import { odblokuj } from './odblokuj'
 import { supabase } from './supabase'
+import { POLA_TEMATU } from './tematy'
 
 /* Materiały (każdy cel) oraz plan nauki i próbne arkusze (matura). */
 
@@ -36,6 +37,8 @@ export type Temat = {
   topic: string
   position: number
   done: boolean
+  section: string | null
+  planned_date: string | null
 }
 
 export type Arkusz = {
@@ -48,13 +51,6 @@ export type Arkusz = {
   source: string | null
   note: string | null
 }
-
-export const MIESIACE = [
-  { id: '2027-01-01', nazwa: 'Styczeń' },
-  { id: '2027-02-01', nazwa: 'Luty' },
-  { id: '2027-03-01', nazwa: 'Marzec' },
-  { id: '2027-04-01', nazwa: 'Kwiecień' },
-]
 
 export const PROG_ZDANIA = 30
 
@@ -91,7 +87,6 @@ function sprawdz<T>(wynik: { data: T; error: { code?: string } | null }, komunik
 }
 
 const POLA_MATERIALU = 'id, goal_id, subject, kind, title, url, note, favorite, done'
-const POLA_TEMATU = 'id, goal_id, subject, level, month, topic, position, done'
 const POLA_ARKUSZA = 'id, date, subject, level, points, max_points, source, note'
 
 export async function pobierzMaterialy(goalId: string): Promise<Material[]> {
@@ -111,16 +106,6 @@ export async function zmienMaterial(id: string, zmiany: Partial<Material>): Prom
 
 export async function usunMaterial(id: string): Promise<void> {
   sprawdz(await supabase.from('resources').delete().eq('id', id).select('id').single(), 'Nie udało się usunąć.')
-}
-
-export async function pobierzTematy(goalId: string): Promise<Temat[]> {
-  const wynik = await supabase
-    .from('study_plan')
-    .select(POLA_TEMATU)
-    .eq('goal_id', goalId)
-    .order('month')
-    .order('position')
-  return sprawdz(wynik, 'Nie udało się pobrać planu nauki.') as Temat[]
 }
 
 /** Bez `id` dodaje temat, z `id` poprawia (także przenosi na inny miesiąc). */

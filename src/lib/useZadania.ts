@@ -12,6 +12,7 @@ import {
   type Odhaczenie,
   type Zadanie,
 } from './tasks'
+import { ZADANIA } from './tematy'
 
 /** Stan zadań wspólny dla tablicy, kart celów i podstrony Tydzień. */
 export function useZadania(onCel?: (cel: Cel) => void) {
@@ -33,6 +34,8 @@ export function useZadania(onCel?: (cel: Cel) => void) {
 
   useEffect(() => {
     pobierz()
+    window.addEventListener(ZADANIA, pobierz)
+    return () => window.removeEventListener(ZADANIA, pobierz)
   }, [pobierz])
 
   /** Jeden zapis naraz, błąd po polsku. Zwraca true, gdy się udało. */

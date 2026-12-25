@@ -3,6 +3,7 @@ import { Coins, Landmark, Wallet } from 'lucide-react'
 import { useCallback, useContext, useEffect, useState } from 'react'
 import Szkielet from '../components/motion/Szkielet'
 import { karta, kaskada, SplashContext } from '../components/motion/ustawienia'
+import KartaMatury from '../components/matura/KartaMatury'
 import Card3D from '../components/three-d/Card3D'
 import KulaRoku from '../components/three-d/KulaRoku'
 import MalaKarta from '../components/pulpit/MalaKarta'
@@ -145,6 +146,7 @@ export default function Pulpit() {
       <div className="min-w-0 space-y-4">
         <TwojeCele cele={cele} />
         <KulaRoku />
+        <KartaMatury />
         <NastepnyKamien kamienie={dane.kamienie} cele={wszystkie(cele)} />
         <motion.div variants={karta}>
           <TaskBoard stan={stan} cele={wszystkie(cele)} />

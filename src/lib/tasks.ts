@@ -1,6 +1,7 @@
 import { naTekst, pierwszyDzienMiesiaca, poniedzialek } from './date'
 import { zmienCel, type Cel } from './goals'
 import { supabase } from './supabase'
+import { oznaczTemat } from './tematy'
 
 export type Czestotliwosc = 'daily' | 'weekly' | 'monthly' | 'once'
 export type Zakladka = 'dzis' | 'tydzien' | 'miesiac'
@@ -17,9 +18,21 @@ export type Zadanie = {
   active_to: string | null
   due_date: string | null
   active: boolean
+  study_plan_id?: string | null // temat z planu nauki
 }
 
 export type NoweZadanie = Omit<Zadanie, 'id' | 'active'>
+
+/** Jednorazowe z terminem w przeszłości, jeszcze niezrobione. */
+export function czyZalegle(z: Zadanie, odhaczenia: Odhaczenie[], dzis = new Date()) {
+  return (
+    z.frequency === 'once' &&
+    !!z.due_date &&
+    z.due_date < naTekst(dzis) &&
+    czyAktywne(z, dzis) &&
+    postepZadania(z, odhaczenia) < 1
+  )
+}
 
 export type Odhaczenie = { id: string; task_id: string; period_start: string; done_at: string }
 
@@ -31,7 +44,7 @@ export const nazwyCzestotliwosci: Record<Czestotliwosc, string> = {
 }
 
 const POLA =
-  'id, goal_id, title, frequency, times_per_period, weekdays_only, goal_increment, active_from, active_to, due_date, active'
+  'id, goal_id, title, frequency, times_per_period, weekdays_only, goal_increment, active_from, active_to, due_date, active, study_plan_id'
 const POLA_ODHACZENIA = 'id, task_id, period_start, done_at'
 
 function sprawdz<T>(wynik: { data: T; error: unknown }, komunikat: string): NonNullable<T> {
@@ -111,12 +124,20 @@ export async function pobierzOdhaczenia(zadania: Zadanie[]): Promise<Odhaczenie[
     naTekst(pierwszyDzienMiesiaca(dzis)),
     ...zadania.filter((z) => z.frequency === 'once').map((z) => poczatekOkresu(z)),
   ].sort()[0]
-  const wynik = await supabase
-    .from('task_completions')
-    .select(POLA_ODHACZENIA)
-    .gte('period_start', od)
-    .order('done_at')
-  return sprawdz(wynik, 'Nie udało się pobrać postępu zadań.')
+  // Supabase oddaje najwyżej 1000 wierszy naraz, a odhaczeń przybywa
+  const wszystkie: Odhaczenie[] = []
+  for (let start = 0; ; start += 1000) {
+    const wynik = await supabase
+      .from('task_completions')
+      .select(POLA_ODHACZENIA)
+      .gte('period_start', od)
+      .order('done_at')
+      .order('id')
+      .range(start, start + 999)
+    const strona: Odhaczenie[] = sprawdz(wynik, 'Nie udało się pobrać postępu zadań.')
+    wszystkie.push(...strona)
+    if (strona.length < 1000) return wszystkie
+  }
 }
 
 export async function odhacz(z: Zadanie): Promise<{ odhaczenie: Odhaczenie; cel?: Cel }> {
@@ -126,6 +147,14 @@ export async function odhacz(z: Zadanie): Promise<{ odhaczenie: Odhaczenie; cel?
     .select(POLA_ODHACZENIA)
     .single()
   const odhaczenie: Odhaczenie = sprawdz(wynik, 'Nie udało się odhaczyć zadania.')
+  if (z.study_plan_id) {
+    try {
+      await oznaczTemat(z.study_plan_id, true)
+    } catch (e) {
+      await supabase.from('task_completions').delete().eq('id', odhaczenie.id)
+      throw e
+    }
+  }
   if (!z.goal_id || z.goal_increment <= 0) return { odhaczenie }
   try {
     return { odhaczenie, cel: await zmienCel(z.goal_id, z.goal_increment) }
@@ -148,6 +177,14 @@ export async function cofnij(z: Zadanie): Promise<{ usunieteId: string; cel?: Ce
   const o: Odhaczenie = sprawdz(ostatnie, 'Nie udało się znaleźć odhaczenia.')
   const usuniete = await supabase.from('task_completions').delete().eq('id', o.id).select('id').single()
   sprawdz(usuniete, 'Nie udało się cofnąć odhaczenia.')
+  if (z.study_plan_id) {
+    try {
+      await oznaczTemat(z.study_plan_id, false)
+    } catch (e) {
+      await supabase.from('task_completions').insert(o)
+      throw e
+    }
+  }
   if (!z.goal_id || z.goal_increment <= 0) return { usunieteId: o.id }
   try {
     return { usunieteId: o.id, cel: await zmienCel(z.goal_id, -z.goal_increment) }

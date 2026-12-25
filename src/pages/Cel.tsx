@@ -6,6 +6,7 @@ import FormularzWartosci from '../components/cel/FormularzWartosci'
 import Kamienie from '../components/cel/Kamienie'
 import Materialy from '../components/cel/Materialy'
 import PlanNauki from '../components/cel/PlanNauki'
+import Licznik from '../components/matura/Licznik'
 import TerminyMatury from '../components/cel/TerminyMatury'
 import Szkielet from '../components/motion/Szkielet'
 import PasekPostepu from '../components/PasekPostepu'
@@ -79,6 +80,7 @@ export default function CelStrona() {
         )}
       </header>
 
+      {cel.nr === NR_MATURY && <Licznik />}
       {cel.nr === NR_MATURY && <TerminyMatury />}
 
       <div role="tablist" className="flex flex-wrap gap-2">
