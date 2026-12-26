@@ -161,6 +161,21 @@ button:not(:disabled):active {
   }
 }
 
+/* fala w szklance wody (panel nawyków) */
+@keyframes fala {
+  to {
+    transform: translateX(24px);
+  }
+}
+.fala {
+  animation: fala 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fala {
+    animation: none;
+  }
+}
+
 /* złoto-fioletowa ramka celu osiągniętego w 100% */
 .zloty {
   border-color: transparent;

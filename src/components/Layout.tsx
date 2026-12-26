@@ -6,6 +6,7 @@ import { dataPoPolsku, numerTygodnia } from '../lib/date'
 import { ileSzkicowCzeka, SZKICE } from '../lib/journal'
 import { supabase } from '../lib/supabase'
 import { strony } from '../nav'
+import Nawyki from './habits/Nawyki'
 import Logo from './motion/Logo'
 import PageTransition from './motion/PageTransition'
 import Ptaszek from './motion/Ptaszek'
@@ -189,6 +190,7 @@ export default function Layout({ email }: { email: string }) {
         )}
       </AnimatePresence>
       <UnlockBadge />
+      <Nawyki />
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-card md:hidden">
         {glowne.map(({ sciezka, nazwa, Ikona }) => (
