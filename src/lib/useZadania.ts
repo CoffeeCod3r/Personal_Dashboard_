@@ -13,18 +13,23 @@ import {
   type Zadanie,
 } from './tasks'
 import { ZADANIA } from './tematy'
+import { pobierzRuchy, type Ruch } from './energyDane'
+import { naTekst } from './date'
 
 /** Stan zadań wspólny dla tablicy, kart celów i podstrony Tydzień. */
 export function useZadania(onCel?: (cel: Cel) => void) {
   const [zadania, setZadania] = useState<Zadanie[] | null>(null)
   const [odhaczenia, setOdhaczenia] = useState<Odhaczenie[]>([])
   const [blad, setBlad] = useState('')
+  const [ruchy, setRuchy] = useState<Ruch[]>([]) // dzisiejsze zmiany z baterii
   const [trwa, setTrwa] = useState(false)
 
   const pobierz = useCallback(async () => {
     setBlad('')
     try {
       const lista = await pobierzZadania()
+      // bez zmian z baterii lista zadań i tak ma działać
+      setRuchy(await pobierzRuchy(naTekst(new Date())).catch(() => []))
       setOdhaczenia(await pobierzOdhaczenia(lista))
       setZadania(lista)
     } catch (e) {
@@ -55,6 +60,7 @@ export function useZadania(onCel?: (cel: Cel) => void) {
 
   return {
     zadania,
+    ruchy,
     odhaczenia,
     blad,
     trwa,

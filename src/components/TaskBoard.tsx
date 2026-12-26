@@ -39,7 +39,10 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
   const [formularz, setFormularz] = useState(false)
   const zamknij = useCallback(() => setFormularz(false), [])
   const [pigulka, setPigulka] = useState<string | null>(null)
-  const { zadania, odhaczenia, blad, trwa } = stan
+  const { zadania, odhaczenia, blad, trwa, ruchy } = stan
+  const ruch = (z: Zadanie, akcja: string) => ruchy.some((r) => r.task_id === z.id && r.action === akcja)
+  // odpuszczone (i tygodniowe „na później”) znikają dziś z zakładki „Dziś”
+  const ukryte = (z: Zadanie) => ruch(z, 'pominiete') || ruch(z, 'przeniesione')
 
   const gotowe = (z: Zadanie) => postepZadania(z, odhaczenia) >= 1
   const [wszystkieZalegle, setWszystkieZalegle] = useState(false)
@@ -48,11 +51,11 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
   const zalegle =
     zakladka === 'dzis'
       ? (zadania ?? [])
-          .filter((z) => czyZalegle(z, odhaczenia))
+          .filter((z) => czyZalegle(z, odhaczenia) && !ukryte(z))
           .sort((a, b) => a.due_date!.localeCompare(b.due_date!))
       : []
   const lista = (zadania ?? [])
-    .filter((z) => wZakladce(z, zakladka, odhaczenia) && !zalegle.includes(z))
+    .filter((z) => wZakladce(z, zakladka, odhaczenia) && !zalegle.includes(z) && !(zakladka === 'dzis' && ukryte(z)))
     .sort((a, b) => Number(gotowe(a)) - Number(gotowe(b)))
   const zrobione = lista.filter(gotowe).length
   const srednia = lista.length
@@ -68,7 +71,7 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
 
   async function odhacz(z: Zadanie) {
     // czy to było ostatnie niezrobione zadanie na dziś?
-    const naDzis = (zadania ?? []).filter((x) => wZakladce(x, 'dzis', odhaczenia) && !czyZalegle(x, odhaczenia))
+    const naDzis = (zadania ?? []).filter((x) => wZakladce(x, 'dzis', odhaczenia) && !czyZalegle(x, odhaczenia) && !ukryte(x))
     const ostatnie =
       naDzis.some((x) => x.id === z.id) &&
       naDzis.every((x) => x.id === z.id || gotowe(x)) &&
@@ -82,6 +85,9 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
               const ile = ileZrobione(z, odhaczenia)
               const koniec = ile >= z.times_per_period
               const cel = cele.find((c) => c.id === z.goal_id)
+              const lzejsza = zakladka === 'dzis' && !!z.light_title && ruch(z, 'zamienione')
+              const tytul = lzejsza ? z.light_title! : z.title
+              const przeniesione = !!z.original_due_date && !!z.due_date && z.original_due_date !== z.due_date
               const temat = z.study_plan_id ? tematy?.find((t) => t.id === z.study_plan_id) : undefined
               return (
                 <motion.li
@@ -109,7 +115,7 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
                       type="button"
                       role="checkbox"
                       aria-checked={koniec}
-                      aria-label={z.title}
+                      aria-label={tytul}
                       disabled={trwa}
                       onClick={() => (koniec ? stan.cofnij(z) : odhacz(z))}
                       className={`mt-0.5 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border ${
@@ -120,7 +126,17 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
                     </button>
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className={`text-[13px] ${koniec ? 'line-through' : ''}`}>{z.title}</p>
+                    <p className={`text-[13px] ${koniec ? 'line-through' : ''}`}>{tytul}</p>
+                    {(lzejsza || przeniesione) && (
+                      <p className="flex flex-wrap gap-1.5 text-[10px]">
+                        {lzejsza && <span className="rounded-full bg-plus/15 px-2 py-0.5 text-plus">lżejsza wersja</span>}
+                        {przeniesione && (
+                          <span className="rounded-full bg-white/5 px-2 py-0.5 text-muted">
+                            przeniesione z {z.original_due_date!.slice(8)}.{z.original_due_date!.slice(5, 7)}
+                          </span>
+                        )}
+                      </p>
+                    )}
                     {zalegle.includes(z) && (
                       <p className="flex flex-wrap items-center gap-2 text-[10px] text-muted">
                         {krotkaData(z.due_date!)}

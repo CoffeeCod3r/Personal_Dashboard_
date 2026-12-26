@@ -134,6 +134,33 @@ button:not(:disabled):active {
   animation: unoszenie 4s ease-in-out infinite;
 }
 
+/* bateria: fala światła przy 100% i wysuwane pytanie rano */
+@keyframes blysk {
+  to {
+    transform: translateX(320px);
+  }
+}
+.blysk {
+  animation: blysk 0.9s ease-out 0.35s both;
+}
+@keyframes wysuwa {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.wysuwa {
+  animation: wysuwa 0.3s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blysk {
+    display: none;
+  }
+  .wysuwa {
+    animation: none;
+  }
+}
+
 /* złoto-fioletowa ramka celu osiągniętego w 100% */
 .zloty {
   border-color: transparent;

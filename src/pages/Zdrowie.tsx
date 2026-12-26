@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import Szkielet from '../components/motion/Szkielet'
 import { EASE } from '../components/motion/ustawienia'
+import StatystykiEnergii from '../components/energia/StatystykiEnergii'
 import ZakladkaSylwetka from '../components/sylwetka/ZakladkaSylwetka'
 import ZakladkaPostep from '../components/trening/ZakladkaPostep'
 import ZakladkaTrening from '../components/trening/ZakladkaTrening'
@@ -23,7 +24,7 @@ import {
 } from '../lib/health'
 
 const CEL_KG = 74
-const zakladki = ['Trening', 'Postęp', 'Sylwetka', 'Waga'] as const
+const zakladki = ['Trening', 'Postęp', 'Sylwetka', 'Waga', 'Energia'] as const
 type Zakladka = (typeof zakladki)[number]
 const pole =
   'mt-1 w-full rounded-xl border border-white/10 bg-shell px-3 py-2 text-sm text-ink outline-none focus:border-accent'
@@ -93,7 +94,7 @@ export default function Zdrowie() {
     <>
       <h1 className="mb-4 text-2xl font-semibold">Zdrowie</h1>
 
-      <div role="tablist" className="mb-4 flex gap-1.5 overflow-x-auto">
+      <div role="tablist" className="mb-4 flex flex-wrap gap-1.5">
         {zakladki.map((z) => (
           <button
             key={z}
@@ -134,6 +135,7 @@ export default function Zdrowie() {
 
       {zakladka === 'Postęp' && <ZakladkaPostep />}
       {zakladka === 'Sylwetka' && <ZakladkaSylwetka />}
+      {zakladka === 'Energia' && <StatystykiEnergii />}
 
       {dane && zakladka === 'Trening' && (
         <div className="grid items-start gap-4 lg:grid-cols-3">

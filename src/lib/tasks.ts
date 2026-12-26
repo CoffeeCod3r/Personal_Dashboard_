@@ -19,6 +19,14 @@ export type Zadanie = {
   due_date: string | null
   active: boolean
   study_plan_id?: string | null // temat z planu nauki
+  // bateria energii
+  effort?: number
+  importance?: 'must' | 'normal' | 'optional'
+  movable?: boolean
+  light_title?: string | null
+  light_effort?: number | null
+  original_due_date?: string | null
+  latest_date?: string | null
 }
 
 export type NoweZadanie = Omit<Zadanie, 'id' | 'active'>
@@ -44,7 +52,7 @@ export const nazwyCzestotliwosci: Record<Czestotliwosc, string> = {
 }
 
 const POLA =
-  'id, goal_id, title, frequency, times_per_period, weekdays_only, goal_increment, active_from, active_to, due_date, active, study_plan_id'
+  'id, goal_id, title, frequency, times_per_period, weekdays_only, goal_increment, active_from, active_to, due_date, active, study_plan_id, effort, importance, movable, light_title, light_effort, original_due_date, latest_date'
 const POLA_ODHACZENIA = 'id, task_id, period_start, done_at'
 
 function sprawdz<T>(wynik: { data: T; error: unknown }, komunikat: string): NonNullable<T> {

@@ -85,12 +85,12 @@ export async function zapiszZadanieTematu(t: Temat) {
   const stare = await supabase.from('tasks').select('id').eq('study_plan_id', t.id)
   if (stare.error) blad(stare.error, 'Nie udało się zapisać zadania tematu.')
   if (!t.planned_date) return
-  const dane = { title: tytulZadania(t), due_date: t.planned_date, active_from: t.planned_date }
+  const dane = { title: tytulZadania(t), due_date: t.planned_date, active_from: t.planned_date, original_due_date: t.planned_date }
   const wynik = stare.data.length
     ? await supabase.from('tasks').update(dane).eq('study_plan_id', t.id)
     : await supabase
         .from('tasks')
-        .insert({ ...dane, goal_id: t.goal_id, frequency: 'once', times_per_period: 1, goal_increment: 0, study_plan_id: t.id })
+        .insert({ ...dane, goal_id: t.goal_id, frequency: 'once', times_per_period: 1, goal_increment: 0, study_plan_id: t.id, light_title: 'Tylko 10 minut: podsumowanie tematu z Claude', light_effort: 1, latest_date: '2027-04-29' })
   if (wynik.error) blad(wynik.error, 'Nie udało się zapisać zadania tematu.')
   // odhaczenie jednorazowego zadania jest przypięte do terminu
   for (const z of stare.data) {

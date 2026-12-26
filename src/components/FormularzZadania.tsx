@@ -28,6 +28,11 @@ export default function FormularzZadania({ zadanie, cele, domyslnyCel, blad, trw
   const [robocze, setRobocze] = useState(zadanie?.weekdays_only ?? false)
   const [przyrost, setPrzyrost] = useState(String(zadanie?.goal_increment ?? 0).replace('.', ','))
 
+  const [effort, setEffort] = useState(String(zadanie?.effort ?? 2))
+  const [waznosc, setWaznosc] = useState<NonNullable<Zadanie['importance']>>(zadanie?.importance ?? 'normal')
+  const [przenosne, setPrzenosne] = useState(zadanie?.movable ?? true)
+  const [lzejsza, setLzejsza] = useState(zadanie?.light_title ?? '')
+
   useEffect(() => {
     const klawisz = (e: KeyboardEvent) => e.key === 'Escape' && onZamknij()
     window.addEventListener('keydown', klawisz)
@@ -48,6 +53,13 @@ export default function FormularzZadania({ zadanie, cele, domyslnyCel, blad, trw
       active_from: od,
       active_to: zadanie?.active_to ?? null,
       due_date: jednorazowe ? termin : null,
+      effort: Number(effort),
+      importance: waznosc,
+      movable: przenosne,
+      light_title: lzejsza.trim() || null,
+      light_effort: lzejsza.trim() ? Math.min(zadanie?.light_effort ?? 1, Number(effort)) : null,
+      // ręczna zmiana terminu staje się nowym terminem pierwotnym
+      ...(jednorazowe && termin !== zadanie?.due_date ? { original_due_date: termin } : {}),
     })
     if (ok) onZamknij()
   }
@@ -154,6 +166,33 @@ export default function FormularzZadania({ zadanie, cele, domyslnyCel, blad, trw
             className="size-4 accent-accent"
           />
           Tylko dni robocze
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            Trudność
+            <select value={effort} onChange={(e) => setEffort(e.target.value)} className={pole}>
+              <option value="1">Lekkie</option>
+              <option value="2">Średnie</option>
+              <option value="3">Ciężkie</option>
+            </select>
+          </label>
+          <label className="block">
+            Ważność
+            <select value={waznosc} onChange={(e) => setWaznosc(e.target.value as typeof waznosc)} className={pole}>
+              <option value="must">Musi być</option>
+              <option value="normal">Normalne</option>
+              <option value="optional">Opcjonalne</option>
+            </select>
+          </label>
+        </div>
+        <label className="block">
+          Lżejsza wersja na słabszy dzień (opcjonalnie)
+          <input value={lzejsza} onChange={(e) => setLzejsza(e.target.value)} className={pole} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={przenosne} onChange={(e) => setPrzenosne(e.target.checked)} className="size-4 accent-accent" />
+          Można przenieść na inny dzień
         </label>
 
         {blad && (

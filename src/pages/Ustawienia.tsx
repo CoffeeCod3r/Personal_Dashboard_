@@ -1,5 +1,6 @@
 import { Box, CalendarDays } from 'lucide-react'
 import { useState } from 'react'
+import UstawieniaEnergii from '../components/energia/UstawieniaEnergii'
 import Karta from '../components/pulpit/Karta'
 import { KLUCZ_3D, useEfekty } from '../components/three-d/efekty'
 import { czytaj, zapisz } from '../lib/ustawienia'
@@ -30,6 +31,8 @@ export default function Ustawienia() {
           {slaby && ' Ten sprzęt ma mało rdzeni, więc ruch w pętli i śledzenie kursora są i tak wyłączone.'}
         </p>
       </Karta>
+
+      <UstawieniaEnergii />
 
       <Karta Ikona={CalendarDays} tytul="Matura rozszerzona – terminy">
         <div className="space-y-2">
