@@ -146,13 +146,17 @@ export default function Pulpit() {
 
       <div className="min-w-0 space-y-4">
         <KartaEnergii />
+        <motion.div variants={karta}>
+          <TaskBoard stan={stan} cele={wszystkie(cele)} />
+        </motion.div>
+      </div>
+
+      {/* mniejsze karty: układają się w kolumny bez dziur, niezależnie od ich wysokości */}
+      <div className="min-w-0 gap-4 sm:columns-2 lg:col-span-3 lg:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
         <TwojeCele cele={cele} />
         <KulaRoku />
         <KartaMatury />
         <NastepnyKamien kamienie={dane.kamienie} cele={wszystkie(cele)} />
-        <motion.div variants={karta}>
-          <TaskBoard stan={stan} cele={wszystkie(cele)} />
-        </motion.div>
         <OstatniaAktywnosc wpisy={dane.ostatnie} />
         <OdAgentow notatki={dane.notatki} />
       </div>

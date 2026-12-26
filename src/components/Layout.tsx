@@ -63,7 +63,7 @@ export default function Layout({ email }: { email: string }) {
           </Link>
 
           {/* Węższy ekran: zakładki w drugim wierszu. Szeroki: w jednej linii z logo. */}
-          <nav className="order-last hidden w-full gap-1.5 overflow-x-auto md:flex xl:order-none xl:w-auto xl:flex-1">
+          <nav className="order-last hidden w-full gap-1.5 overflow-x-auto md:flex">
             {strony.map(({ sciezka, nazwa, Ikona }) => (
               <NavLink
                 key={sciezka}
