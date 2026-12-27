@@ -19,6 +19,8 @@ import { pobierzOdhaczenia, pobierzZadania, type Zadanie } from '../../lib/tasks
 import { czytaj, zapisz } from '../../lib/ustawienia'
 import { poleCelu, przyciskCelu } from '../cel/Kamienie'
 import Karta from '../pulpit/Karta'
+import Battery3D from '../three-d/Battery3D'
+import { KLUCZ_BATERIA, useEfekty } from '../three-d/efekty'
 import Battery2D from './Battery2D'
 
 const KLUCZ_POMINIECIA = 'energia:pominieto'
@@ -34,6 +36,8 @@ export default function KartaEnergii() {
   const [blad, setBlad] = useState('')
   const [trwa, setTrwa] = useState(false)
   const dzis = naTekst(new Date())
+  const { trzyD } = useEfekty()
+  const Bateria = trzyD && czytaj(KLUCZ_BATERIA) !== '0' ? Battery3D : Battery2D
 
   useEffect(() => {
     Promise.all([pobierzUstawienia(), pobierzEnergie(dzis), pobierzRuchy(dzis)])
@@ -99,7 +103,7 @@ export default function KartaEnergii() {
   const bateria = (
     <>
       <div className="flex items-center gap-4">
-        <Battery2D poziom={poziom} onZmiana={setPoziom} onKoniec={ustaw} />
+        <Bateria poziom={poziom} onZmiana={setPoziom} onKoniec={ustaw} />
         <p className="w-20 shrink-0 text-right text-3xl font-semibold">{poziom === null ? '–' : `${poziom}%`}</p>
       </div>
       <p className="mt-2 text-xs text-muted">

@@ -4,6 +4,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Splash from './components/motion/Splash'
 import { SplashContext } from './components/motion/ustawienia'
+import Tlo from './components/three-d/Tlo'
+import { useEfekty } from './components/three-d/efekty'
 import { useSession } from './lib/auth'
 import { strony } from './nav'
 import CelStrona from './pages/Cel'
@@ -53,6 +55,7 @@ function useSplash() {
 export default function App() {
   const session = useSession()
   const faza = useSplash()
+  const { trzyD } = useEfekty()
   // po poprawnym haśle ekran logowania zostaje jeszcze na chwilę na animację
   const [odblokowanie, setOdblokowanie] = useState(false)
 
@@ -62,7 +65,8 @@ export default function App() {
   else tresc = <Trasy email={session.user.email ?? ''} />
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={trzyD ? 'user' : 'always'}>
+      <Tlo />
       <SplashContext value={{ trwa: faza !== 'koniec', logoWSplashu: faza === 'start' }}>
         {tresc}
         {faza !== 'koniec' && <Splash lot={faza === 'lot'} />}

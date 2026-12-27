@@ -1,7 +1,9 @@
 import { Award } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { pobierzWszystkieKamienie, postepWlasny, wszystkie, type Cel, type Kamien } from '../../lib/goals'
-import { dataZdobycia } from '../../lib/ustawienia'
+import { krotkaData } from '../../lib/date'
+import { czytaj, dataZdobycia } from '../../lib/ustawienia'
+import DeszczMonet, { KLUCZ_ZERO } from './DeszczMonet'
 import Karta from '../pulpit/Karta'
 import Medal3D from './Medal3D'
 
@@ -12,6 +14,8 @@ export default function Odznaki({ cele }: { cele: Cel[] }) {
   const [kamienie, setKamienie] = useState<Kamien[] | null>(null)
   const [blad, setBlad] = useState('')
   const [calosc, setCalosc] = useState(false)
+  const [deszcz, setDeszcz] = useState(false)
+  const zero = czytaj(KLUCZ_ZERO)
 
   // po zmianie celów (np. zamknięcie panelu) odznaki mogły się zmienić
   useEffect(() => {
@@ -39,6 +43,12 @@ export default function Odznaki({ cele }: { cele: Cel[] }) {
       <p className="mb-3 text-[11px] text-muted">
         Zdobyte: {zdobyte} z {medale.length}. Kliknij medal, żeby zobaczyć rewers.
       </p>
+      {zero && (
+        <button type="button" onClick={() => setDeszcz(true)} className="mb-3 cursor-pointer self-start rounded-full bg-[#f5c451] px-3 py-1.5 text-[11px] font-semibold text-[#451a03]">
+          Zero długów · {krotkaData(zero)}
+        </button>
+      )}
+      {deszcz && zero && <DeszczMonet data={zero} onZamknij={() => setDeszcz(false)} />}
       <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
         {(calosc ? medale : medale.slice(0, Math.max(NA_START, zdobyte))).map((m) => (
           <li key={m.id} className="flex flex-col items-center gap-2 text-center">

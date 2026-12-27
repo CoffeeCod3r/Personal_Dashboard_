@@ -27,7 +27,7 @@ export default function MalaKarta({ Ikona, tytul, kwota, punkty, procent, opis, 
       ) : (
         <>
           <p className={`text-2xl font-semibold ${czerwona ? 'text-minus' : ''}`}>
-            <CountUp n={kwota} zl /> <span className="text-sm text-muted">zł</span>
+            <CountUp n={kwota} zl dlug={tytul.includes('dług')} /> <span className="text-sm text-muted">zł</span>
           </p>
           {procent != null && (
             <div className="mt-1">

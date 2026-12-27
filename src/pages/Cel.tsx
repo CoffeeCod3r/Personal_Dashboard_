@@ -7,6 +7,8 @@ import Kamienie from '../components/cel/Kamienie'
 import Materialy from '../components/cel/Materialy'
 import PlanNauki from '../components/cel/PlanNauki'
 import Licznik from '../components/matura/Licznik'
+import StosKsiazek from '../components/matura/StosKsiazek'
+import { useRozwiniecie } from '../components/motion/rozwiniecie'
 import TerminyMatury from '../components/cel/TerminyMatury'
 import Szkielet from '../components/motion/Szkielet'
 import PasekPostepu from '../components/PasekPostepu'
@@ -33,6 +35,7 @@ export default function CelStrona() {
 
   const podmien = useCallback((nowy: Cel) => setCele((l) => l && podmienCel(l, nowy)), [])
   const stan = useZadania(podmien)
+  const rozwin = useRozwiniecie()
 
   if (!cele) {
     return blad ? (
@@ -63,7 +66,7 @@ export default function CelStrona() {
         Wszystkie cele
       </Link>
 
-      <header className="space-y-3">
+      <header ref={rozwin} className="space-y-3">
         <div>
           <p className="text-[11px] text-muted">
             {cel.parent_id ? 'Podcel celu 7' : `Cel ${cel.nr}`} · {cel.area}
@@ -81,6 +84,7 @@ export default function CelStrona() {
       </header>
 
       {cel.nr === NR_MATURY && <Licznik />}
+      {cel.nr === NR_MATURY && <StosKsiazek />}
       {cel.nr === NR_MATURY && <TerminyMatury />}
 
       <div role="tablist" className="flex flex-wrap gap-2">

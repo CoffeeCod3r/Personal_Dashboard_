@@ -3,11 +3,18 @@ import { ListChecks, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dataPoPolsku } from '../../lib/date'
 import { dzisWarszawa, pobierzNawyki, zapiszLog, zaplanowany, zrobiony, type Logi, type Nawyk } from '../../lib/habits'
+import { useEfekty } from '../three-d/efekty'
 import Dzis from './Dzis'
 import Edycja from './Edycja'
 import Historia from './Historia'
 
 const widoki = ['Dziś', 'Historia', 'Edytuj'] as const
+
+/** iOS pyta o zgodę na czujnik przechyłu; inne przeglądarki nie. */
+const Czujnik = window.DeviceOrientationEvent as
+  | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+  | undefined
+const dotyk = window.matchMedia('(pointer: coarse)').matches
 
 /** Pigułka przy lewej krawędzi i wysuwany panel nawyków. */
 export default function Nawyki() {
@@ -19,6 +26,19 @@ export default function Nawyki() {
   const [blad, setBlad] = useState('')
   const przeciaganie = useDragControls()
   const przeciagnieto = useRef(false)
+  const panel = useRef<HTMLElement>(null)
+  const { trzyD, ruch } = useEfekty()
+  const [zgoda, setZgoda] = useState(() => typeof Czujnik?.requestPermission !== 'function')
+
+  useEffect(() => {
+    if (!otwarty || !ruch || !dotyk || !zgoda) return
+    const przechyl = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null) return
+      panel.current?.style.setProperty('--przechyl', `${Math.max(-18, Math.min(18, -e.gamma / 2))}deg`)
+    }
+    window.addEventListener('deviceorientation', przechyl)
+    return () => window.removeEventListener('deviceorientation', przechyl)
+  }, [otwarty, ruch, zgoda])
 
   const pobierz = useCallback(
     () =>
@@ -111,13 +131,15 @@ export default function Nawyki() {
               exit={{ opacity: 0 }}
             />
             <motion.aside
+              ref={panel}
+              style={{ originX: 0, transformPerspective: trzyD ? 1000 : 0 }}
               role="dialog"
               aria-modal="true"
               aria-label="Nawyki"
               className="absolute inset-y-0 left-0 flex w-[88%] touch-pan-y flex-col rounded-r-3xl border-r border-accent/40 bg-card p-4 sm:w-90"
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
+              initial={trzyD ? { rotateY: -80, opacity: 0.2, x: 0 } : { opacity: 0 }}
+              animate={{ rotateY: 0, opacity: 1, x: 0 }}
+              exit={trzyD ? { rotateY: -80, opacity: 0, x: -60 } : { opacity: 0 }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               drag="x"
               dragListener={false}
@@ -163,6 +185,16 @@ export default function Nawyki() {
                   <Edycja nawyki={nawyki} zapisz={zapisz} />
                 )}
               </div>
+
+              {ruch && dotyk && !zgoda && (
+                <button
+                  type="button"
+                  onClick={() => Czujnik!.requestPermission!().then((o) => setZgoda(o === 'granted')).catch(console.error)}
+                  className="mt-2 cursor-pointer self-center rounded-full border border-accent/50 px-3 py-1.5 text-[11px]"
+                >
+                  Woda za przechyłem telefonu
+                </button>
+              )}
 
               <div role="tablist" className="mt-3 flex gap-1.5">
                 {widoki.map((w) => (

@@ -8,6 +8,8 @@ import TaskBoard from '../components/TaskBoard'
 import Wartosc from '../components/Wartosc'
 import Ikona3D from '../components/three-d/Ikona3D'
 import Odznaki from '../components/three-d/Odznaki'
+import ZlotyRewers from '../components/three-d/ZlotyRewers'
+import { zapamietajKarte } from '../components/motion/rozwiniecie'
 import { krotkaData, opisDni } from '../lib/date'
 import { pobierzCele, pobierzNastepne, podmienCel, postep, wszystkie, type Cel } from '../lib/goals'
 import { czyAktywne, ileZrobione } from '../lib/tasks'
@@ -110,10 +112,12 @@ export default function Cele() {
         {cele?.map((c) => (
           <div
             key={c.id}
+            onClickCapture={(e) => (e.target as Element).closest('a') && zapamietajKarte(e.currentTarget)}
             className={`unosi flex flex-col rounded-2xl border bg-card ${
               postep(c) >= 1 ? 'zloty' : 'border-line hover:border-accent/40'
             }`}
           >
+          {postep(c) >= 1 && <ZlotyRewers id={c.id} tytul={c.title} />}
           <div className="group relative flex flex-col">
           <Link to={`/cele/${c.nr}`} {...przytrzymanie(c.id)} className="flex flex-col gap-3 p-5 select-none [-webkit-touch-callout:none]">
             <span className="flex items-start gap-3">

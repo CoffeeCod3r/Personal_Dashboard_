@@ -6,6 +6,10 @@ import { useCallback, useEffect, useState } from 'react'
 import PasekPostepu from '../components/PasekPostepu'
 import Karta from '../components/pulpit/Karta'
 import { Liczba } from '../components/Wartosc'
+import CountUp from '../components/motion/CountUp'
+import DeszczMonet, { KLUCZ_ZERO } from '../components/three-d/DeszczMonet'
+import SlupkiMonet from '../components/three-d/SlupkiMonet'
+import { czytaj, zapisz } from '../lib/ustawienia'
 import WykresDlugu from '../components/WykresDlugu'
 import { krotkaData, naTekst, opisDni } from '../lib/date'
 import { cofnijRate, oplacRate, pobierzDlugi, type Rata } from '../lib/debts'
@@ -17,6 +21,16 @@ export default function Dlugi() {
   const [dane, setDane] = useState<Dane | null>(null)
   const [blad, setBlad] = useState('')
   const [trwa, setTrwa] = useState(false)
+  const [deszcz, setDeszcz] = useState('')
+  const zamknijDeszcz = useCallback(() => setDeszcz(''), [])
+
+  // zero długów: deszcz monet tylko raz, potem z Odznak
+  useEffect(() => {
+    if (!dane?.raty.length || dane.raty.some((r) => !r.paid) || czytaj(KLUCZ_ZERO)) return
+    const dzien = naTekst(new Date())
+    zapisz(KLUCZ_ZERO, dzien)
+    setDeszcz(dzien)
+  }, [dane])
 
   const pobierz = useCallback(() => {
     setBlad('')
@@ -130,6 +144,21 @@ export default function Dlugi() {
           </div>
 
           <Karta Ikona={Landmark} tytul="Wierzyciele" className="lg:order-last">
+            <SlupkiMonet
+              najwiekszy={Math.max(...dane.dlugi.map((d) => Number(d.total)), 1)}
+              slupki={dane.dlugi.map((d) => ({
+                id: d.id,
+                nazwa: d.creditor,
+                zostalo: dane.raty.filter((r) => r.debt_id === d.id && !r.paid).reduce((s, r) => s + Number(r.amount), 0),
+              }))}
+            />
+            <p className="mb-4 text-[11px] text-muted">
+              zostało{' '}
+              <span className="text-xl font-semibold text-ink">
+                <CountUp n={dane.raty.filter((r) => !r.paid).reduce((s, r) => s + Number(r.amount), 0)} zl dlug />
+              </span>{' '}
+              zł
+            </p>
             <ul className="space-y-4">
               {dane.dlugi.map((d) => {
                 const zaplacone = dane.raty
@@ -170,6 +199,7 @@ export default function Dlugi() {
           </Karta>
         </div>
       )}
+      {deszcz && <DeszczMonet data={deszcz} onZamknij={zamknijDeszcz} />}
     </>
   )
 }

@@ -56,8 +56,8 @@ export default function Layout({ email }: { email: string }) {
 
   return (
     <div className="min-h-screen md:p-6">
-      <div className="mx-auto min-h-screen max-w-7xl bg-shell pb-24 md:min-h-[calc(100vh-3rem)] md:rounded-3xl md:border md:border-line md:pb-6">
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-4 md:px-6">
+      <div className="mx-auto min-h-screen max-w-7xl bg-shell/85 pb-24 md:min-h-[calc(100vh-3rem)] md:rounded-3xl md:border md:border-line md:pb-6">
+        <header className="pasek-gorny flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-4 md:px-6">
           {/* dopóki trwa splash, trzymamy tylko puste miejsce na logo */}
           <Link to="/" aria-label="Cele 2027" className="min-h-7 min-w-31">
             {!logoWSplashu && <Logo />}

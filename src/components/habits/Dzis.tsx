@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
-import { Flame, Heart, Minus } from 'lucide-react'
+import { Heart, Minus } from 'lucide-react'
 import { pory, seria, wartosc, zrobiony, type Logi, type Nawyk } from '../../lib/habits'
 import { ikony } from './ikony'
+import Plomien from './Plomien'
+import Szklanka from './Szklanka'
 
 const liczba = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 })
 
@@ -25,24 +27,6 @@ function Ptak({ widoczny }: { widoczny: boolean }) {
         </svg>
       )}
     </span>
-  )
-}
-
-/** Szklanka, która napełnia się wodą z falą na powierzchni. */
-function Szklanka({ ile }: { ile: number }) {
-  const poziom = 30 - Math.min(1, ile) * 26
-  return (
-    <svg viewBox="0 0 24 32" className="h-9 w-7 shrink-0" aria-hidden>
-      <clipPath id="szklanka">
-        <path d="M3 2h18l-2.2 27a2 2 0 0 1-2 1.8H7.200a2 2 0 0 1-2-1.8z" />
-      </clipPath>
-      <g clipPath="url(#szklanka)">
-        <g style={{ transform: `translateY(${poziom}px)`, transition: 'transform 0.5s ease-out' }}>
-          {ile > 0 && <path className="fala" d="M-24 2q6-3 12 0t12 0 12 0 12 0 12 0V40H-24z" fill="#8b5cf6" />}
-        </g>
-      </g>
-      <path d="M3 2h18l-2.2 27a2 2 0 0 1-2 1.8H7.200a2 2 0 0 1-2-1.8z" fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1.5" />
-    </svg>
   )
 }
 
@@ -108,10 +92,13 @@ export default function Dzis({
                 const nastepna = n.kind === 'check' ? (ok ? 0 : 1) : Math.round((v + n.step) * 100) / 100
                 const jednostka = n.unit ? ` ${n.unit}` : ''
                 return (
-                  <li
+                  <motion.li
                     key={n.id}
+                    initial={{ opacity: 0, x: -24 }}
+                    animate={{ opacity: ok && n.kind === 'check' ? 0.6 : 1, x: 0 }}
+                    transition={{ duration: 0.25, delay: nawyki.indexOf(n) * 0.06 }}
                     onClick={() => ustaw(n, nastepna)}
-                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-shell px-3 py-2.5 select-none ${ok && n.kind === 'check' ? 'opacity-60' : ''}`}
+                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-shell px-3 py-2.5 select-none`}
                   >
                     {n.kind === 'amount' && n.icon === 'droplet' ? (
                       <Szklanka ile={v / n.target} />
@@ -123,7 +110,7 @@ export default function Dzis({
                         <span className="truncate">{n.name}</span>
                         {ileDni >= 2 && (
                           <span className="flex items-center gap-0.5 text-[11px] text-muted" title="Dni z rzędu">
-                            <Flame size={11} />
+                            <Plomien dni={ileDni} />
                             {ileDni}
                           </span>
                         )}
@@ -171,7 +158,7 @@ export default function Dzis({
                         </button>
                       </>
                     )}
-                  </li>
+                  </motion.li>
                 )
               })}
             </ul>

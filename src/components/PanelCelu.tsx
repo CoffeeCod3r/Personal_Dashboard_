@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, X } from 'lucide-react'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { postep, type Cel } from '../lib/goals'
 import FormularzWartosci from './cel/FormularzWartosci'
@@ -25,7 +26,8 @@ export default function PanelCelu({ cel, zadania, onZmiana, onZamknij }: Props) 
     return () => window.removeEventListener('keydown', klawisz)
   }, [onZamknij])
 
-  return (
+  // portal: animacja przejścia między stronami nie może przesunąć panelu
+  return createPortal(
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-black/60" onClick={onZamknij} />
       <motion.aside
@@ -88,6 +90,7 @@ export default function PanelCelu({ cel, zadania, onZmiana, onZamknij }: Props) 
 
         <Kamienie cel={cel} />
       </motion.aside>
-    </div>
+    </div>,
+    document.body,
   )
 }

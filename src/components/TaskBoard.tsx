@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
-import { ListChecks, Minus, Plus } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CalendarDays, ListChecks, Minus, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { dniDo, krotkaData, naTekst } from '../lib/date'
 import type { Cel } from '../lib/goals'
@@ -22,7 +22,9 @@ import Ptaszek from './motion/Ptaszek'
 import Szkielet from './motion/Szkielet'
 import { EASE } from './motion/ustawienia'
 import PasekPostepu from './PasekPostepu'
+import { useEfekty } from './three-d/efekty'
 import Ikona3D from './three-d/Ikona3D'
+import Odloty from './three-d/Odloty'
 
 const zakladki: { id: Zakladka; nazwa: string; pusto: string }[] = [
   { id: 'dzis', nazwa: 'Dziś', pusto: 'Na dziś nie ma zadań.' },
@@ -46,6 +48,8 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
 
   const gotowe = (z: Zadanie) => postepZadania(z, odhaczenia) >= 1
   const [wszystkieZalegle, setWszystkieZalegle] = useState(false)
+  const [stosOtwarty, setStosOtwarty] = useState(false)
+  const { trzyD, animacje } = useEfekty()
   const { tematy } = useTematy(!!zadania?.some((z) => z.study_plan_id))
   // zaległe mają w „Dziś” osobną sekcję, od najstarszych
   const zalegle =
@@ -95,6 +99,9 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
                   layout="position"
                   initial={false}
                   animate={{ opacity: koniec ? 0.5 : 1 }}
+                  // zrobione obraca się i spada w stronę stosu
+                  exit={animacje && koniec ? { rotateX: -90, y: 40, opacity: 0 } : { opacity: 0, transition: { duration: 0 } }}
+                  style={{ transformPerspective: 800 }}
                   transition={{ duration: 0.35, ease: EASE, layout: { duration: 0.45, ease: EASE } }}
                   className="relative flex items-start gap-3 rounded-xl bg-shell px-3 py-2.5"
                 >
@@ -126,7 +133,15 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
                     </button>
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className={`text-[13px] ${koniec ? 'line-through' : ''}`}>{tytul}</p>
+                    <motion.p
+                      key={tytul}
+                      initial={animacje && lzejsza ? { rotateX: -90 } : false}
+                      animate={{ rotateX: 0 }}
+                      transition={{ duration: 0.5 }}
+                      className={`text-[13px] ${koniec ? 'line-through' : ''}`}
+                    >
+                      {tytul}
+                    </motion.p>
                     {(lzejsza || przeniesione) && (
                       <p className="flex flex-wrap gap-1.5 text-[10px]">
                         {lzejsza && <span className="rounded-full bg-plus/15 px-2 py-0.5 text-plus">lżejsza wersja</span>}
@@ -247,8 +262,45 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
           </p>
           <PasekPostepu wartosc={srednia} />
           <ul className="mt-3 space-y-1.5">
-            {lista.map(wiersz)}
+            {trzyD ? (
+              <AnimatePresence key={zakladka} initial={false}>
+                {lista.filter((z) => !gotowe(z)).map(wiersz)}
+              </AnimatePresence>
+            ) : (
+              lista.map(wiersz)
+            )}
           </ul>
+          {trzyD && zrobione > 0 && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={() => setStosOtwarty((o) => !o)}
+                aria-expanded={stosOtwarty}
+                className="relative block w-full cursor-pointer pb-2 text-left text-[11px] text-muted"
+              >
+                {/* im więcej zrobionych, tym wyższy stos */}
+                {Array.from({ length: Math.min(zrobione - 1, 4) }, (_, i) => (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-9 rounded-xl border border-line bg-shell"
+                    style={{ transform: `translateY(${(i + 1) * 3}px) scale(${1 - (i + 1) * 0.03})`, zIndex: -i - 1, opacity: 1 - i * 0.18 }}
+                  />
+                ))}
+                <motion.span
+                  key={zrobione}
+                  initial={animacje ? { rotateX: 80, y: -18 } : false}
+                  animate={{ rotateX: 0, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                  className="relative flex h-9 items-center justify-between rounded-xl border border-accent/30 bg-shell px-3"
+                >
+                  <span>Stos zrobionych · {zrobione}</span>
+                  <span className="text-accent-2">{stosOtwarty ? 'zwiń' : 'pokaż'}</span>
+                </motion.span>
+              </button>
+              {stosOtwarty && <ul className="mt-2 space-y-1.5">{lista.filter(gotowe).map(wiersz)}</ul>}
+            </div>
+          )}
         </>
       )}
 
@@ -267,6 +319,8 @@ export default function TaskBoard({ stan, cele, domyslnyCel }: Props) {
           )}
         </div>
       )}
+
+      <Odloty zadania={zadania} ruchy={ruchy} ikona={<CalendarDays size={13} />} />
 
       {formularz && (
         <FormularzZadania

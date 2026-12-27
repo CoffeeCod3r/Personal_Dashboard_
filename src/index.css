@@ -161,21 +161,6 @@ button:not(:disabled):active {
   }
 }
 
-/* fala w szklance wody (panel nawyków) */
-@keyframes fala {
-  to {
-    transform: translateX(24px);
-  }
-}
-.fala {
-  animation: fala 1.6s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fala {
-    animation: none;
-  }
-}
-
 /* złoto-fioletowa ramka celu osiągniętego w 100% */
 .zloty {
   border-color: transparent;
@@ -193,5 +178,205 @@ button:not(:disabled):active {
   }
   button:not(:disabled):active {
     scale: none;
+  }
+}
+
+/* ---------- etap 9C: głębia i ruch (tylko transform i opacity) ---------- */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora span {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+}
+.aurora span:nth-child(1) {
+  top: -30vmax;
+  left: -20vmax;
+  background: radial-gradient(circle, rgb(139 92 246 / 0.28), transparent 65%);
+  --dryf-x: 22vw;
+  --dryf-y: 14vh;
+}
+.aurora span:nth-child(2) {
+  top: 20vh;
+  right: -30vmax;
+  background: radial-gradient(circle, rgb(236 72 153 / 0.18), transparent 65%);
+  --dryf-x: -18vw;
+  --dryf-y: 16vh;
+}
+.aurora span:nth-child(3) {
+  bottom: -35vmax;
+  left: 10vw;
+  background: radial-gradient(circle, rgb(49 46 129 / 0.45), transparent 65%);
+  --dryf-x: 16vw;
+  --dryf-y: -18vh;
+}
+@keyframes dryf {
+  50% {
+    transform: translate(var(--dryf-x), var(--dryf-y));
+  }
+}
+html[data-efekty='pelne'] .aurora span:nth-child(1) {
+  animation: dryf 40s ease-in-out infinite;
+}
+html[data-efekty='pelne'] .aurora span:nth-child(2) {
+  animation: dryf 50s ease-in-out infinite;
+}
+html[data-efekty='pelne'] .aurora span:nth-child(3) {
+  animation: dryf 60s ease-in-out infinite;
+}
+
+/* światło i nachylenie kart za kursorem */
+@media (hover: hover) {
+  html[data-efekty='pelne'] .unosi::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(168 85 247 / 0.13), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  html[data-efekty='pelne'] .unosi:hover::before {
+    opacity: 1;
+  }
+  html[data-efekty='pelne'] .unosi:hover {
+    translate: none;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important;
+  }
+  /* druga warstwa: ikona i duże liczby przesuwają się mocniej niż tło */
+  html[data-efekty='pelne'] .unosi:hover .ikona3d,
+  html[data-efekty='pelne'] .unosi:hover .warstwa {
+    translate: var(--px, 0) var(--py, 0);
+  }
+  html:not([data-efekty='wylaczone']) .pasek-gorny a:hover svg,
+  html:not([data-efekty='wylaczone']) .pasek-gorny button:hover svg {
+    animation: hop3d 0.5s ease-out;
+  }
+  html:not([data-efekty='wylaczone']) button[class*='bg-linear']:not([class*='fixed']):not([class*='absolute']) {
+    position: relative;
+    overflow: hidden;
+  }
+  html:not([data-efekty='wylaczone']) button[class*='bg-linear']:not([class*='fixed']):not([class*='absolute'])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  html:not([data-efekty='wylaczone']) button[class*='bg-linear']:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.6s;
+  }
+}
+.warstwa {
+  display: inline-block;
+}
+@keyframes hop3d {
+  50% {
+    transform: perspective(100px) translateY(-3px) rotateY(35deg);
+  }
+}
+
+/* karty rozkładają się, gdy wjeżdżają na ekran */
+@supports (animation-timeline: view()) {
+  @keyframes rozloz {
+    from {
+      rotate: x 8deg;
+    }
+  }
+  html[data-efekty='pelne'] .unosi {
+    animation: rozloz linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/* licznik */
+.odometer {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes swieci-zielen {
+  30% {
+    color: var(--color-plus);
+    text-shadow: 0 0 14px var(--color-plus);
+  }
+}
+.swieci-zielen {
+  animation: swieci-zielen 1.2s ease-out;
+}
+@keyframes swieci-fiolet {
+  30% {
+    color: var(--color-accent-2);
+    text-shadow: 0 0 14px var(--color-accent-2);
+  }
+}
+.swieci-fiolet {
+  animation: swieci-fiolet 1.2s ease-out;
+}
+
+/* szklanka wody, płomień serii, bateria */
+@keyframes fala-szklanki {
+  to {
+    transform: translateX(24px);
+  }
+}
+html[data-efekty='pelne'] .fala-szklanki {
+  animation: fala-szklanki 1.6s linear infinite;
+}
+html[data-efekty='pelne'] .fala-baterii {
+  animation: fala-szklanki 2.2s linear infinite;
+}
+@keyframes migocze {
+  50% {
+    transform: scaleY(1.15) skewX(-4deg);
+  }
+}
+.plomien {
+  transform-origin: 50% 100%;
+}
+html:not([data-efekty='wylaczone']) .plomien {
+  animation: migocze 0.9s ease-in-out infinite;
+}
+@keyframes puls {
+  50% {
+    opacity: 0.15;
+  }
+}
+.puls {
+  animation: puls 2.4s ease-in-out infinite;
+}
+
+/* deszcz monet */
+@keyframes spada {
+  to {
+    transform: translateY(115vh) rotateY(var(--obrot)) rotateZ(40deg);
+  }
+}
+.moneta-spada {
+  animation: spada linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora span,
+  .plomien,
+  .puls,
+  .fala-szklanki,
+  .fala-baterii,
+  .moneta-spada,
+  html[data-efekty] .unosi {
+    animation: none !important;
+  }
+  .odometer {
+    transition: none;
   }
 }

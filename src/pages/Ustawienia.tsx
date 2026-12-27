@@ -2,13 +2,14 @@ import { Box, CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 import UstawieniaEnergii from '../components/energia/UstawieniaEnergii'
 import Karta from '../components/pulpit/Karta'
-import { KLUCZ_3D, useEfekty } from '../components/three-d/efekty'
+import { KLUCZ_BATERIA, KLUCZ_EFEKTY, useEfekty } from '../components/three-d/efekty'
 import { czytaj, zapisz } from '../lib/ustawienia'
 
 const PRZEDMIOTY = ['Matematyka', 'Informatyka', 'Fizyka', 'Angielski']
 
 export default function Ustawienia() {
-  const { trzyD, slaby } = useEfekty()
+  const { poziom, trzyD } = useEfekty()
+  const [bateria, setBateria] = useState(() => czytaj(KLUCZ_BATERIA) !== '0')
   const [daty, setDaty] = useState(() => Object.fromEntries(PRZEDMIOTY.map((p) => [p, czytaj(`matura:${p}`) ?? ''])))
 
   return (
@@ -16,19 +17,44 @@ export default function Ustawienia() {
       <h1 className="text-2xl font-semibold">Ustawienia</h1>
 
       <Karta Ikona={Box} tytul="Wygląd">
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-          Efekty 3D
+        <p className="mb-2 text-sm">Efekty 3D</p>
+        <div role="radiogroup" aria-label="Efekty 3D" className="flex gap-1.5">
+          {(
+            [
+              ['pelne', 'Pełne'],
+              ['lekkie', 'Lekkie'],
+              ['wylaczone', 'Wyłączone'],
+            ] as const
+          ).map(([id, nazwa]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={poziom === id}
+              onClick={() => zapisz(KLUCZ_EFEKTY, id)}
+              className={`flex-1 cursor-pointer rounded-full py-2 text-xs ${poziom === id ? 'bg-linear-to-r from-accent to-accent-2' : 'bg-shell text-muted'}`}
+            >
+              {nazwa}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 text-sm">
+          Bateria w 3D
           <input
             type="checkbox"
             role="switch"
-            checked={trzyD}
-            onChange={(e) => zapisz(KLUCZ_3D, e.target.checked ? '1' : '0')}
+            checked={bateria && trzyD}
+            disabled={!trzyD}
+            onChange={(e) => {
+              setBateria(e.target.checked)
+              zapisz(KLUCZ_BATERIA, e.target.checked ? '1' : '0')
+            }}
             className="size-5 accent-accent"
           />
         </label>
         <p className="mt-2 text-[11px] text-muted">
-          Zapisane na tym urządzeniu.
-          {slaby && ' Ten sprzęt ma mało rdzeni, więc ruch w pętli i śledzenie kursora są i tak wyłączone.'}
+          „Lekkie” nie ma ciągłego ruchu w tle ani śledzenia kursora. „Wyłączone” to samo przenikanie. Zapisane na tym
+          urządzeniu.
         </p>
       </Karta>
 
